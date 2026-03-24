@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Libra - О нас</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="О проекте Libra — онлайн-библиотека." />
+  <meta name="keywords" content="книги, библиотека, онлайн, чтение, литература, отзывы, подборки" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- ЛР-7: общий bootstrap для обычных страниц (initMain) -->
+  <script type="module" src="js/pages/common.page.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Libra - О нас</h1>
+    <nav aria-label="Главное меню">
+      <ul class="main-menu">
+        <li><a href="index.html">Каталог</a></li>
+        <li><a href="about.html" aria-current="page">О нас</a></li>
+        <li><a href="contacts.html">Контакты</a></li>
+        <li><a href="feedback.html">Обратная связь</a></li>
+        <li><a href="users.html">Пользователи</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Кто мы</h2>
+      <p>Наша онлайн-библиотека создана <strong>энтузиастами чтения</strong>, чтобы <em>каждый</em> мог найти любимые книги.</p>
+
+      <blockquote>
+        «Чтение - вот лучшее учение. Следить за мыслями великого человека - самая занимательная наука.»
+        <cite> - А. С. Пушкин</cite>
+      </blockquote>
+
+      <p>Раньше говорили, что <del>бумажная книга исчезнет</del>, но теперь понятно:
+      <ins>книга обрела новую жизнь онлайн</ins>.</p>
+
+      <h3>Сниппет кода</h3>
+      <pre><code>CREATE TABLE Books (Id INT PRIMARY KEY, Title NVARCHAR(255));</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Libra</p>
+    <p class="page-load-time">
+      Время загрузки страницы: <span id="page-load-time-value">—</span> с
+    </p>
+  </footer>
+</body>
+</html>

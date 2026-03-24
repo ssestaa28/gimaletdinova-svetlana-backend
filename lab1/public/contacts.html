@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Libra - Контакты</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Контакты Libra — онлайн-библиотека." />
+  <meta name="keywords" content="книги, библиотека, онлайн, чтение, литература, отзывы, подборки" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- ЛР-7: общий bootstrap для обычных страниц (initMain) -->
+  <script type="module" src="js/pages/common.page.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Libra - Контакты</h1>
+    <nav aria-label="Главное меню">
+      <ul class="main-menu">
+        <li><a href="index.html">Каталог</a></li>
+        <li><a href="about.html">О нас</a></li>
+        <li><a href="contacts.html" aria-current="page">Контакты</a></li>
+        <li><a href="feedback.html">Обратная связь</a></li>
+        <li><a href="users.html">Пользователи</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Свяжитесь с нами</h2>
+      <p>Мы будем рады вашим вопросам и предложениям!</p>
+
+      <form>
+        <label for="name">Имя:</label><br />
+        <input type="text" id="name" name="name" /><br /><br />
+
+        <label for="email">Email:</label><br />
+        <input type="email" id="email" name="email" /><br /><br />
+
+        <label for="message">Сообщение:</label><br />
+        <textarea id="message" name="message" rows="5" cols="40"></textarea><br /><br />
+
+        <button type="submit">Отправить</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Libra</p>
+    <p class="page-load-time">
+      Время загрузки страницы: <span id="page-load-time-value">—</span> с
+    </p>
+  </footer>
+</body>
+</html>

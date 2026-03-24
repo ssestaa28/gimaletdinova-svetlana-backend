@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    {{> head}}
+  </head>
+  <body>
+    {{> header}}
+
+    <main class="content">
+      <h1>Пользователи</h1>
+
+      <ul>
+        {{#each users}}
+          <li>{{this}}</li>
+        {{/each}}
+      </ul>
+    </main>
+
+    {{> footer}}
+  </body>
+</html>

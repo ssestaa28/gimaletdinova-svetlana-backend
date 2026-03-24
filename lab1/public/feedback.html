@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Libra — Обратная связь</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Форма обратной связи Libra." />
+  <meta name="keywords" content="libra, библиотека, отзывы, обратная связь" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <script type="module" src="js/pages/feedback.page.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Libra — Обратная связь</h1>
+    <nav aria-label="Главное меню">
+      <ul class="main-menu">
+        <li><a href="index.html">Каталог</a></li>
+        <li><a href="about.html">О нас</a></li>
+        <li><a href="contacts.html">Контакты</a></li>
+        <li><a href="feedback.html" aria-current="page">Обратная связь</a></li>
+        <li><a href="users.html">Пользователи</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Оставить отзыв</h2>
+
+      <form id="feedback-form" hidden>
+        <label for="fb-name">Имя</label><br />
+        <input type="text" id="fb-name" name="name" required minlength="2" /><br /><br />
+
+        <label for="fb-email">Email</label><br />
+        <input type="email" id="fb-email" name="email" required /><br /><br />
+
+        <label for="fb-message">Сообщение</label><br />
+        <textarea id="fb-message" name="message" rows="4" required minlength="5"></textarea><br /><br />
+
+        <button type="submit">Добавить отзыв</button>
+      </form>
+
+      <div id="feedback-react-root"></div>
+    </section>
+
+    <section>
+      <h2>Отзывы</h2>
+
+      <template id="feedback-item-template">
+        <article class="feedback-item">
+          <h3 class="feedback-name"></h3>
+          <p class="feedback-email"></p>
+          <p class="feedback-message"></p>
+          <button type="button" class="edit-feedback">Редактировать</button>
+          <button type="button" class="delete-feedback">Удалить</button>
+        </article>
+      </template>
+
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Libra</p>
+    <p class="page-load-time">
+      Время загрузки страницы: <span id="page-load-time-value">—</span> с
+    </p>
+  </footer>
+</body>
+</html>
