@@ -1,0 +1,17 @@
+﻿{{> layout_start}}
+  <h1>Редактировать автора</h1>
+  <form method="post" action="/authors/{{author.id}}/edit">
+    <p>
+      <label>Имя
+        <input type="text" name="name" value="{{author.name}}" required />
+      </label>
+    </p>
+    <p>
+      <label>Биография
+        <textarea name="bio" rows="4">{{author.bio}}</textarea>
+      </label>
+    </p>
+    <button type="submit">Обновить</button>
+  </form>
+  <p><a href="/authors/{{author.id}}">Назад к автору</a></p>
+{{> layout_end}}

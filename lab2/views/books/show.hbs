@@ -1,0 +1,13 @@
+﻿{{> layout_start}}
+  <h1>{{book.title}}</h1>
+  <p><strong>Автор:</strong> {{book.author.name}}</p>
+  <p><strong>Жанр:</strong> {{book.genre.name}}</p>
+  <p><strong>Год:</strong> {{book.publishYear}}</p>
+  <p><strong>Описание:</strong> {{book.description}}</p>
+
+  <p><a href="/books/{{book.id}}/edit">Редактировать</a></p>
+  <form method="post" action="/books/{{book.id}}/delete">
+    <button type="submit">Удалить</button>
+  </form>
+  <p><a href="/books">Назад к списку</a></p>
+{{> layout_end}}

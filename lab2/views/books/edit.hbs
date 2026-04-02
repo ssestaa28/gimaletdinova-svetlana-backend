@@ -1,0 +1,42 @@
+﻿{{> layout_start}}
+  <h1>Редактировать книгу</h1>
+
+  <form method="post" action="/books/{{book.id}}/edit">
+    <p>
+      <label>Название
+        <input type="text" name="title" value="{{book.title}}" required />
+      </label>
+    </p>
+    <p>
+      <label>Описание
+        <textarea name="description" rows="4">{{book.description}}</textarea>
+      </label>
+    </p>
+    <p>
+      <label>Год публикации
+        <input type="number" name="publishYear" min="0" value="{{book.publishYear}}" />
+      </label>
+    </p>
+    <p>
+      <label>Автор
+        <select name="authorId" required>
+          {{#each authors}}
+            <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+          {{/each}}
+        </select>
+      </label>
+    </p>
+    <p>
+      <label>Жанр
+        <select name="genreId" required>
+          {{#each genres}}
+            <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+          {{/each}}
+        </select>
+      </label>
+    </p>
+    <button type="submit">Обновить</button>
+  </form>
+
+  <p><a href="/books/{{book.id}}">Назад к книге</a></p>
+{{> layout_end}}

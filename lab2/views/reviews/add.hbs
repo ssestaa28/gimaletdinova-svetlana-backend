@@ -1,0 +1,37 @@
+﻿{{> layout_start}}
+  <h1>Добавить отзыв</h1>
+  <form method="post" action="/reviews">
+    <p>
+      <label>Пользователь
+        <select name="userId" required>
+          <option value="" disabled selected>Выберите пользователя</option>
+          {{#each users}}
+            <option value="{{id}}">{{name}}</option>
+          {{/each}}
+        </select>
+      </label>
+    </p>
+    <p>
+      <label>Книга
+        <select name="bookId" required>
+          <option value="" disabled selected>Выберите книгу</option>
+          {{#each books}}
+            <option value="{{id}}">{{title}}</option>
+          {{/each}}
+        </select>
+      </label>
+    </p>
+    <p>
+      <label>Оценка
+        <input type="number" name="rating" min="1" max="10" required />
+      </label>
+    </p>
+    <p>
+      <label>Комментарий
+        <textarea name="comment" rows="4"></textarea>
+      </label>
+    </p>
+    <button type="submit">Сохранить</button>
+  </form>
+  <p><a href="/reviews">Назад к списку</a></p>
+{{> layout_end}}

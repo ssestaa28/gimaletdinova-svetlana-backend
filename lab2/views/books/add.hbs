@@ -1,0 +1,65 @@
+﻿{{> layout_start}}
+  <h1>Добавить книгу</h1>
+
+  {{#unless hasAuthors}}
+    <p>
+      Нет авторов в базе. Сначала добавьте автора:
+      <a href="/authors/add">/authors/add</a>
+    </p>
+  {{/unless}}
+  {{#unless hasGenres}}
+    <p>
+      Нет жанров в базе. Сначала добавьте жанр:
+      <a href="/genres/add">/genres/add</a>
+    </p>
+  {{/unless}}
+
+  <form method="post" action="/books">
+    <p>
+      <label>Название
+        <input type="text" name="title" required />
+      </label>
+    </p>
+    <p>
+      <label>Описание
+        <textarea name="description" rows="4"></textarea>
+      </label>
+    </p>
+    <p>
+      <label>Год публикации
+        <input type="number" name="publishYear" min="0" />
+      </label>
+    </p>
+    <p>
+      <label>Автор
+        <select name="authorId" required>
+          {{#if hasAuthors}}
+            <option value="" disabled selected>Выберите автора</option>
+            {{#each authors}}
+              <option value="{{id}}">{{name}}</option>
+            {{/each}}
+          {{else}}
+            <option value="" disabled selected>Список авторов пуст</option>
+          {{/if}}
+        </select>
+      </label>
+    </p>
+    <p>
+      <label>Жанр
+        <select name="genreId" required>
+          {{#if hasGenres}}
+            <option value="" disabled selected>Выберите жанр</option>
+            {{#each genres}}
+              <option value="{{id}}">{{name}}</option>
+            {{/each}}
+          {{else}}
+            <option value="" disabled selected>Список жанров пуст</option>
+          {{/if}}
+        </select>
+      </label>
+    </p>
+    <button type="submit">Сохранить</button>
+  </form>
+
+  <p><a href="/books">Назад к списку</a></p>
+{{> layout_end}}

@@ -1,0 +1,9 @@
+﻿{{> layout_start}}
+  <h1>Жанры</h1>
+  <p><a href="/genres/add">Добавить жанр</a></p>
+  <ul>
+    {{#each genres}}
+      <li><a href="/genres/{{id}}">{{name}}</a></li>
+    {{/each}}
+  </ul>
+{{> layout_end}}

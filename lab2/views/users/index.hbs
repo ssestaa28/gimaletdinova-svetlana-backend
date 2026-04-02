@@ -1,0 +1,12 @@
+﻿{{> layout_start}}
+  <h1>Пользователи</h1>
+  <p><a href="/users/add">Добавить пользователя</a></p>
+
+  <ul>
+    {{#each users}}
+      <li>
+        <a href="/users/{{id}}">{{name}}</a> ({{email}})
+      </li>
+    {{/each}}
+  </ul>
+{{> layout_end}}

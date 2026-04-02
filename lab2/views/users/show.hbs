@@ -1,0 +1,17 @@
+﻿{{> layout_start}}
+  <h1>{{user.name}}</h1>
+  <p><strong>Email:</strong> {{user.email}}</p>
+
+  <h2>Отзывы</h2>
+  <ul>
+    {{#each user.reviews}}
+      <li>Книга: {{book.title}} | Оценка: {{rating}} | Комментарий: {{comment}}</li>
+    {{/each}}
+  </ul>
+
+  <p><a href="/users/{{user.id}}/edit">Редактировать</a></p>
+  <form method="post" action="/users/{{user.id}}/delete">
+    <button type="submit">Удалить</button>
+  </form>
+  <p><a href="/users">Назад к списку</a></p>
+{{> layout_end}}

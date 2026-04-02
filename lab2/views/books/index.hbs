@@ -1,0 +1,32 @@
+﻿{{> layout_start}}
+  <h1>Книги</h1>
+  <p><a href="/books/add">Добавить книгу</a></p>
+
+  <section id="books-live" aria-live="polite">
+    <h2>Обновления в реальном времени</h2>
+    <ul id="books-live-list"></ul>
+  </section>
+
+  <table class="books-table">
+    <thead>
+      <tr>
+        <th>Название</th>
+        <th>Автор</th>
+        <th>Жанр</th>
+        <th>Год</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each books}}
+        <tr>
+          <td><a href="/books/{{id}}">{{title}}</a></td>
+          <td>{{author.name}}</td>
+          <td>{{genre.name}}</td>
+          <td>{{publishYear}}</td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <script src="/js/books-events.js"></script>
+{{> layout_end}}

@@ -1,0 +1,17 @@
+﻿{{> layout_start}}
+  <h1>{{author.name}}</h1>
+  <p><strong>Биография:</strong> {{author.bio}}</p>
+
+  <h2>Книги автора</h2>
+  <ul>
+    {{#each author.books}}
+      <li>{{title}}</li>
+    {{/each}}
+  </ul>
+
+  <p><a href="/authors/{{author.id}}/edit">Редактировать</a></p>
+  <form method="post" action="/authors/{{author.id}}/delete">
+    <button type="submit">Удалить</button>
+  </form>
+  <p><a href="/authors">Назад к списку</a></p>
+{{> layout_end}}

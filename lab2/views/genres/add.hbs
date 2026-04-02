@@ -1,0 +1,12 @@
+﻿{{> layout_start}}
+  <h1>Добавить жанр</h1>
+  <form method="post" action="/genres">
+    <p>
+      <label>Название
+        <input type="text" name="name" required />
+      </label>
+    </p>
+    <button type="submit">Сохранить</button>
+  </form>
+  <p><a href="/genres">Назад к списку</a></p>
+{{> layout_end}}

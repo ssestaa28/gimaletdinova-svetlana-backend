@@ -1,0 +1,19 @@
+﻿{{> layout_start}}
+  <h1>Добавить пользователя</h1>
+
+  <form method="post" action="/users">
+    <p>
+      <label>Имя
+        <input type="text" name="name" required />
+      </label>
+    </p>
+    <p>
+      <label>Email
+        <input type="email" name="email" required />
+      </label>
+    </p>
+    <button type="submit">Сохранить</button>
+  </form>
+
+  <p><a href="/users">Назад к списку</a></p>
+{{> layout_end}}

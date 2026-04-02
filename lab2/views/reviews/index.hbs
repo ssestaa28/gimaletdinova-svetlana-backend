@@ -1,0 +1,12 @@
+﻿{{> layout_start}}
+  <h1>Отзывы</h1>
+  <p><a href="/reviews/add">Добавить отзыв</a></p>
+  <ul>
+    {{#each reviews}}
+      <li>
+        <a href="/reviews/{{id}}">#{{id}}</a>
+        {{user.name}} -> {{book.title}} | Оценка: {{rating}}
+      </li>
+    {{/each}}
+  </ul>
+{{> layout_end}}

@@ -1,0 +1,17 @@
+﻿{{> layout_start}}
+  <h1>Добавить автора</h1>
+  <form method="post" action="/authors">
+    <p>
+      <label>Имя
+        <input type="text" name="name" required />
+      </label>
+    </p>
+    <p>
+      <label>Биография
+        <textarea name="bio" rows="4"></textarea>
+      </label>
+    </p>
+    <button type="submit">Сохранить</button>
+  </form>
+  <p><a href="/authors">Назад к списку</a></p>
+{{> layout_end}}

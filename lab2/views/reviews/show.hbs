@@ -1,0 +1,13 @@
+﻿{{> layout_start}}
+  <h1>Отзыв #{{review.id}}</h1>
+  <p><strong>Пользователь:</strong> {{review.user.name}}</p>
+  <p><strong>Книга:</strong> {{review.book.title}}</p>
+  <p><strong>Оценка:</strong> {{review.rating}}</p>
+  <p><strong>Комментарий:</strong> {{review.comment}}</p>
+
+  <p><a href="/reviews/{{review.id}}/edit">Редактировать</a></p>
+  <form method="post" action="/reviews/{{review.id}}/delete">
+    <button type="submit">Удалить</button>
+  </form>
+  <p><a href="/reviews">Назад к списку</a></p>
+{{> layout_end}}

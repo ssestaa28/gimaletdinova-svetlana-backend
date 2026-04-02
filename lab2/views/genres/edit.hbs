@@ -1,0 +1,12 @@
+﻿{{> layout_start}}
+  <h1>Редактировать жанр</h1>
+  <form method="post" action="/genres/{{genre.id}}/edit">
+    <p>
+      <label>Название
+        <input type="text" name="name" value="{{genre.name}}" required />
+      </label>
+    </p>
+    <button type="submit">Обновить</button>
+  </form>
+  <p><a href="/genres/{{genre.id}}">Назад к жанру</a></p>
+{{> layout_end}}

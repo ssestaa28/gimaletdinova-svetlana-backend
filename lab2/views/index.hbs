@@ -1,19 +1,4 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    {{> head}}
-  </head>
-  <body>
-    {{> header}}
-
-    <main class="content">
-      <h1>{{message}}</h1>
-      <section class="books">
-        {{#each books}}
-            {{> book_card}}
-        {{/each}}
-      </section>
-    </main>
-    {{> footer}}
-  </body>
-</html>
+﻿{{> layout_start}}
+  <h1>{{message}}</h1>
+  <p><a href="/books">Перейти к каталогу книг</a></p>
+{{> layout_end}}

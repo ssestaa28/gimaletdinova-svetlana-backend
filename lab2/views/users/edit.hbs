@@ -1,0 +1,19 @@
+﻿{{> layout_start}}
+  <h1>Редактировать пользователя</h1>
+
+  <form method="post" action="/users/{{user.id}}/edit">
+    <p>
+      <label>Имя
+        <input type="text" name="name" value="{{user.name}}" required />
+      </label>
+    </p>
+    <p>
+      <label>Email
+        <input type="email" name="email" value="{{user.email}}" required />
+      </label>
+    </p>
+    <button type="submit">Обновить</button>
+  </form>
+
+  <p><a href="/users/{{user.id}}">Назад к пользователю</a></p>
+{{> layout_end}}

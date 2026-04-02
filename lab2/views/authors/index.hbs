@@ -1,0 +1,9 @@
+﻿{{> layout_start}}
+  <h1>Авторы</h1>
+  <p><a href="/authors/add">Добавить автора</a></p>
+  <ul>
+    {{#each authors}}
+      <li><a href="/authors/{{id}}">{{name}}</a></li>
+    {{/each}}
+  </ul>
+{{> layout_end}}
