@@ -1,17 +1,26 @@
 ﻿require('dotenv/config');
 const { Client } = require('pg');
 
+function normalizeConnectionString(connectionString) {
+  const hasSslRequire = /sslmode=require/i.test(connectionString);
+  const hasLibpqCompat =
+    /(?:\?|&)uselibpqcompat=true(?:&|$)/i.test(connectionString);
+
+  if (hasSslRequire && !hasLibpqCompat) {
+    return `${connectionString}${connectionString.includes('?') ? '&' : '?'}uselibpqcompat=true`;
+  }
+
+  return connectionString;
+}
+
 function getClientConfig() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
+  const rawConnectionString = process.env.DATABASE_URL;
+  if (!rawConnectionString) {
     throw new Error('DATABASE_URL is not set');
   }
 
-  const hasSslMode = /sslmode=require/i.test(connectionString);
-
-  return hasSslMode
-    ? { connectionString, ssl: { rejectUnauthorized: false } }
-    : { connectionString };
+  const connectionString = normalizeConnectionString(rawConnectionString);
+  return { connectionString };
 }
 
 async function ensureAuthor(client, name, bio) {
@@ -88,4 +97,3 @@ seed().catch((error) => {
   console.error('Seed failed:', error);
   process.exit(1);
 });
-
