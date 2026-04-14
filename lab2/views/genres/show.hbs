@@ -1,16 +1,21 @@
 ﻿{{> layout_start}}
-  <h1>{{genre.name}}</h1>
+  <section class="genre-show-page">
+    <h1>{{genre.name}}</h1>
 
-  <h2>Книги жанра</h2>
-  <ul>
-    {{#each genre.books}}
-      <li>{{title}}</li>
-    {{/each}}
-  </ul>
+    <h2>Книги жанра</h2>
+    <ul class="genre-show-books">
+      {{#each genre.books}}
+        <li>{{title}}</li>
+      {{/each}}
+    </ul>
 
-  <p><a href="/genres/{{genre.id}}/edit">Редактировать</a></p>
-  <form method="post" action="/genres/{{genre.id}}/delete">
-    <button type="submit">Удалить</button>
-  </form>
-  <p><a href="/genres">Назад к списку</a></p>
+    <div class="genre-show-actions">
+      <a class="genre-show-edit-link" href="/genres/{{genre.id}}/edit">Редактировать</a>
+      <form method="post" action="/genres/{{genre.id}}/delete">
+        <button class="genre-show-delete-btn" type="submit">Удалить</button>
+      </form>
+      <a class="back-link" href="/genres">Назад к списку</a>
+    </div>
+  </section>
 {{> layout_end}}
+

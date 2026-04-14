@@ -1,9 +1,13 @@
 ﻿{{> layout_start}}
-  <h1>Жанры</h1>
-  <p><a href="/genres/add">Добавить жанр</a></p>
-  <ul>
-    {{#each genres}}
-      <li><a href="/genres/{{id}}">{{name}}</a></li>
-    {{/each}}
-  </ul>
+  <section class="entity-page">
+    <h1>Жанры</h1>
+    <p class="entity-actions">
+      <a class="entity-add-link" href="/genres/add">Добавить жанр</a>
+    </p>
+    <ul class="entity-list">
+      {{#each genres}}
+        <li class="entity-list-item"><a href="/genres/{{id}}">{{name}}</a></li>
+      {{/each}}
+    </ul>
+  </section>
 {{> layout_end}}

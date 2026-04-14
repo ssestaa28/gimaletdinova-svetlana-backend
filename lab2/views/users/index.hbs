@@ -1,12 +1,18 @@
 ﻿{{> layout_start}}
-  <h1>Пользователи</h1>
-  <p><a href="/users/add">Добавить пользователя</a></p>
+  <section class="users-page">
+    <h1>Пользователи</h1>
 
-  <ul>
-    {{#each users}}
-      <li>
-        <a href="/users/{{id}}">{{name}}</a> ({{email}})
-      </li>
-    {{/each}}
-  </ul>
+    <p class="users-actions">
+      <a class="users-add-link" href="/users/add">Добавить пользователя</a>
+    </p>
+
+    <ul class="users-list">
+      {{#each users}}
+        <li class="users-item">
+          <a class="users-name" href="/users/{{id}}">{{name}}</a>
+          <span class="users-email">{{email}}</span>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
 {{> layout_end}}

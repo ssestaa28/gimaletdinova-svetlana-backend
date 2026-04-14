@@ -1,9 +1,13 @@
 ﻿{{> layout_start}}
-  <h1>Авторы</h1>
-  <p><a href="/authors/add">Добавить автора</a></p>
-  <ul>
-    {{#each authors}}
-      <li><a href="/authors/{{id}}">{{name}}</a></li>
-    {{/each}}
-  </ul>
+  <section class="entity-page">
+    <h1>Авторы</h1>
+    <p class="entity-actions">
+      <a class="entity-add-link" href="/authors/add">Добавить автора</a>
+    </p>
+    <ul class="entity-list">
+      {{#each authors}}
+        <li class="entity-list-item"><a href="/authors/{{id}}">{{name}}</a></li>
+      {{/each}}
+    </ul>
+  </section>
 {{> layout_end}}

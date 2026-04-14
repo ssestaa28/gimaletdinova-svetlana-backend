@@ -1,17 +1,27 @@
 ﻿{{> layout_start}}
-  <h1>{{user.name}}</h1>
-  <p><strong>Email:</strong> {{user.email}}</p>
+  <section class="user-show-page">
+    <h1>{{user.name}}</h1>
+    <p class="user-show-email"><strong>Email:</strong> {{user.email}}</p>
 
-  <h2>Отзывы</h2>
-  <ul>
-    {{#each user.reviews}}
-      <li>Книга: {{book.title}} | Оценка: {{rating}} | Комментарий: {{comment}}</li>
-    {{/each}}
-  </ul>
+    <h2>Отзывы</h2>
+    <ul class="user-show-reviews">
+      {{#each user.reviews}}
+        <li>
+          <strong>Книга:</strong> {{book.title}}
+          <span class="user-show-divider">|</span>
+          <strong>Оценка:</strong> {{rating}}
+          <span class="user-show-divider">|</span>
+          <strong>Комментарий:</strong> {{comment}}
+        </li>
+      {{/each}}
+    </ul>
 
-  <p><a href="/users/{{user.id}}/edit">Редактировать</a></p>
-  <form method="post" action="/users/{{user.id}}/delete">
-    <button type="submit">Удалить</button>
-  </form>
-  <p><a href="/users">Назад к списку</a></p>
+    <div class="user-show-actions">
+      <a class="user-show-edit" href="/users/{{user.id}}/edit">Редактировать</a>
+      <form method="post" action="/users/{{user.id}}/delete">
+        <button class="user-show-delete" type="submit">Удалить</button>
+      </form>
+      <a class="back-link" href="/users">Назад к списку</a>
+    </div>
+  </section>
 {{> layout_end}}
