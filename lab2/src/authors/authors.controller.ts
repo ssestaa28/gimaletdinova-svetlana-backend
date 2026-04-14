@@ -10,7 +10,6 @@ import {
   Redirect,
   Render,
 } from '@nestjs/common';
-import { ensureFound } from '../common/ensure-found';
 import { CreateAuthorDto } from './dto/create-author.dto';
 import { AuthorsService } from './authors.service';
 import { UpdateAuthorDto } from './dto/update-author.dto';
@@ -42,7 +41,7 @@ export class AuthorsController {
   @Get(':id/edit')
   @Render('authors/edit')
   async editForm(@Param('id', ParseIntPipe) id: number) {
-    const author = ensureFound(await this.authorsService.findOne(id), 'Author');
+    const author = await this.authorsService.findOneOrThrow(id);
 
     return {
       title: `Edit Author #${author.id}`,
@@ -54,7 +53,7 @@ export class AuthorsController {
   @Get(':id')
   @Render('authors/show')
   async findOne(@Param('id', ParseIntPipe) id: number) {
-    const author = ensureFound(await this.authorsService.findOne(id), 'Author');
+    const author = await this.authorsService.findOneOrThrow(id);
     return {
       title: `Author #${author.id}`,
       author,

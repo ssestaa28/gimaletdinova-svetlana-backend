@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ReviewsService } from './reviews.service';
 import { ReviewsController } from './reviews.controller';
+import { ReviewsApiController } from './reviews-api.controller';
 
 @Module({
-  controllers: [ReviewsController],
+  controllers: [ReviewsController, ReviewsApiController],
   providers: [ReviewsService],
 })
 export class ReviewsModule {}

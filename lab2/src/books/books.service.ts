@@ -1,4 +1,5 @@
-import { Injectable, MessageEvent } from '@nestjs/common';
+import { Injectable, MessageEvent, NotFoundException } from '@nestjs/common';
+import { throwPrismaHttpException } from '../common/prisma-http-exception';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
@@ -28,6 +29,24 @@ export class BooksService {
     });
   }
 
+  async findAllPaginated(page: number, limit: number) {
+    const skip = (page - 1) * limit;
+    const [items, total] = await Promise.all([
+      this.prisma.book.findMany({
+        skip,
+        take: limit,
+        include: {
+          author: true,
+          genre: true,
+        },
+        orderBy: { id: 'asc' },
+      }),
+      this.prisma.book.count(),
+    ]);
+
+    return { items, total };
+  }
+
   findOne(id: number) {
     return this.prisma.book.findUnique({
       where: { id },
@@ -38,16 +57,80 @@ export class BooksService {
     });
   }
 
-  async create(createBookDto: CreateBookDto) {
-    const created = await this.prisma.book.create({
-      data: {
-        title: createBookDto.title,
-        description: createBookDto.description?.trim() || null,
-        publishYear: createBookDto.publishYear ?? null,
-        authorId: createBookDto.authorId,
-        genreId: createBookDto.genreId,
+  async findOneOrThrow(id: number) {
+    const book = await this.findOne(id);
+    if (!book) {
+      throw new NotFoundException('Book not found');
+    }
+
+    return book;
+  }
+
+  findReviews(bookId: number) {
+    return this.prisma.review.findMany({
+      where: { bookId },
+      include: {
+        user: true,
+        book: true,
+      },
+      orderBy: { id: 'asc' },
+    });
+  }
+
+  async findReviewsPaginated(bookId: number, page: number, limit: number) {
+    const skip = (page - 1) * limit;
+    const where = { bookId };
+    const [items, total] = await Promise.all([
+      this.prisma.review.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          user: true,
+          book: true,
+        },
+        orderBy: { id: 'asc' },
+      }),
+      this.prisma.review.count({ where }),
+    ]);
+
+    return { items, total };
+  }
+
+  findReview(bookId: number, reviewId: number) {
+    return this.prisma.review.findFirst({
+      where: {
+        id: reviewId,
+        bookId,
+      },
+      include: {
+        user: true,
+        book: true,
       },
     });
+  }
+
+  async findReviewOrThrow(bookId: number, reviewId: number) {
+    const review = await this.findReview(bookId, reviewId);
+    if (!review) {
+      throw new NotFoundException('Review not found');
+    }
+
+    return review;
+  }
+
+  async create(createBookDto: CreateBookDto) {
+    const created = await this.prisma.book
+      .create({
+        data: {
+          title: createBookDto.title,
+          description: createBookDto.description?.trim() || null,
+          publishYear: createBookDto.publishYear ?? null,
+          authorId: createBookDto.authorId,
+          genreId: createBookDto.genreId,
+        },
+      })
+      .catch((error: unknown) => throwPrismaHttpException(error, 'Book'));
 
     this.updates$.next({
       action: 'created',
@@ -71,10 +154,12 @@ export class BooksService {
       genreId: updateBookDto.genreId,
     };
 
-    const updated = await this.prisma.book.update({
-      where: { id },
-      data,
-    });
+    const updated = await this.prisma.book
+      .update({
+        where: { id },
+        data,
+      })
+      .catch((error: unknown) => throwPrismaHttpException(error, 'Book'));
 
     this.updates$.next({
       action: 'updated',
@@ -87,7 +172,9 @@ export class BooksService {
   }
 
   async remove(id: number) {
-    const deleted = await this.prisma.book.delete({ where: { id } });
+    const deleted = await this.prisma.book
+      .delete({ where: { id } })
+      .catch((error: unknown) => throwPrismaHttpException(error, 'Book'));
 
     this.updates$.next({
       action: 'deleted',
@@ -127,6 +214,15 @@ export class BooksService {
         selected: genre.id === book.genreId,
       })),
     };
+  }
+
+  async getEditFormDataOrThrow(id: number) {
+    const formData = await this.getEditFormData(id);
+    if (!formData) {
+      throw new NotFoundException('Book not found');
+    }
+
+    return formData;
   }
 
   streamEvents(): Observable<MessageEvent> {

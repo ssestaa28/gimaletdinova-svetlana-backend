@@ -1,0 +1,158 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Request, Response } from 'express';
+import {
+  BookResponseDto,
+  BookSummaryDto,
+  ReviewResponseDto,
+} from '../common/dto/api-response.dto';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { IdParamDto, IdReviewIdParamDto } from '../common/dto/route-params.dto';
+import { buildPaginationLinkHeader } from '../common/pagination-link';
+import { BooksService } from './books.service';
+import { CreateBookDto } from './dto/create-book.dto';
+import { UpdateBookDto } from './dto/update-book.dto';
+
+@Controller('api/books')
+@ApiTags('books')
+export class BooksApiController {
+  constructor(private readonly booksService: BooksService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Get paginated books list' })
+  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiOkResponse({
+    description: 'Paginated books list. Use Link header for prev/next.',
+    type: BookResponseDto,
+    isArray: true,
+  })
+  @ApiBadRequestResponse({ description: 'Invalid pagination query' })
+  async findAll(
+    @Query() query: PaginationQueryDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const result = await this.booksService.findAllPaginated(page, limit);
+    const link = buildPaginationLinkHeader(request, page, limit, result.total);
+
+    if (link) {
+      response.setHeader('Link', link);
+    }
+
+    return result.items;
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get one book by id' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiOkResponse({ type: BookResponseDto })
+  @ApiNotFoundResponse({ description: 'Book not found' })
+  @ApiBadRequestResponse({ description: 'Invalid id' })
+  async findOne(@Param() params: IdParamDto) {
+    return this.booksService.findOneOrThrow(params.id);
+  }
+
+  @Get(':id/reviews')
+  @ApiOperation({ summary: 'Get paginated reviews for book' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
+  @ApiOkResponse({
+    description: 'Paginated reviews for a book. Use Link header for prev/next.',
+    type: ReviewResponseDto,
+    isArray: true,
+  })
+  @ApiNotFoundResponse({ description: 'Book not found' })
+  @ApiBadRequestResponse({ description: 'Invalid path/query parameters' })
+  async findReviews(
+    @Param() params: IdParamDto,
+    @Query() query: PaginationQueryDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    await this.booksService.findOneOrThrow(params.id);
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const result = await this.booksService.findReviewsPaginated(
+      params.id,
+      page,
+      limit,
+    );
+    const link = buildPaginationLinkHeader(request, page, limit, result.total);
+
+    if (link) {
+      response.setHeader('Link', link);
+    }
+
+    return result.items;
+  }
+
+  @Get(':id/reviews/:reviewId')
+  @ApiOperation({ summary: 'Get one review from a book' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiParam({ name: 'reviewId', type: Number, example: 5 })
+  @ApiOkResponse({ type: ReviewResponseDto })
+  @ApiNotFoundResponse({ description: 'Book or review not found' })
+  @ApiBadRequestResponse({ description: 'Invalid path parameters' })
+  async findReview(@Param() params: IdReviewIdParamDto) {
+    await this.booksService.findOneOrThrow(params.id);
+    return this.booksService.findReviewOrThrow(params.id, params.reviewId);
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Create book' })
+  @ApiBody({ type: CreateBookDto })
+  @ApiCreatedResponse({ type: BookSummaryDto })
+  @ApiBadRequestResponse({ description: 'Validation failed or invalid relation ids' })
+  @ApiConflictResponse({ description: 'Conflict while creating book' })
+  create(@Body() createBookDto: CreateBookDto) {
+    return this.booksService.create(createBookDto);
+  }
+
+  @Patch(':id')
+  @ApiOperation({ summary: 'Update book' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiBody({ type: UpdateBookDto })
+  @ApiOkResponse({ type: BookSummaryDto })
+  @ApiBadRequestResponse({ description: 'Validation failed or invalid relation ids' })
+  @ApiNotFoundResponse({ description: 'Book not found' })
+  @ApiConflictResponse({ description: 'Conflict while updating book' })
+  update(@Param() params: IdParamDto, @Body() updateBookDto: UpdateBookDto) {
+    return this.booksService.update(params.id, updateBookDto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete book' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiOkResponse({ type: BookSummaryDto })
+  @ApiNotFoundResponse({ description: 'Book not found' })
+  @ApiBadRequestResponse({ description: 'Invalid id' })
+  remove(@Param() params: IdParamDto) {
+    return this.booksService.remove(params.id);
+  }
+}

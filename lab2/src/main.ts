@@ -1,7 +1,9 @@
-import { NestFactory } from '@nestjs/core';
+﻿import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { AppExceptionFilter } from './common/app-exception.filter';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
 import * as hbs from 'hbs';
@@ -18,7 +20,8 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
     }),
-  );
+    );
+  app.useGlobalFilters(new AppExceptionFilter());
 
   const projectRoot = process.cwd();
   app.useStaticAssets(join(projectRoot, 'public'));
@@ -33,8 +36,17 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
   const port = Number(configService.get<string>('PORT') ?? 3000);
 
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Library REST API')
+    .setDescription('Documentation for lab 4 REST API')
+    .setVersion('1.0.0')
+    .build();
+  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, swaggerDocument);
+
   console.log(`Listening on port ${port}`);
   await app.listen(port);
 }
 
 bootstrap();
+
