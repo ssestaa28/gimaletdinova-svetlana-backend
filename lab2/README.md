@@ -98,4 +98,9 @@
 - `http://localhost:3000/genres`
 - `http://localhost:3000/reviews`
 
+## Deploy Links
+
+- Website: https://m3313-gimaletdinovasvetlana-backend.onrender.com
+- Swagger: https://m3313-gimaletdinovasvetlana-backend.onrender.com/api/docs
+
 
