@@ -66,6 +66,24 @@ export class BooksService {
     return book;
   }
 
+  async findAuthorById(authorId: number) {
+    const author = await this.prisma.author.findUnique({ where: { id: authorId } });
+    if (!author) {
+      throw new NotFoundException('Author not found');
+    }
+
+    return author;
+  }
+
+  async findGenreById(genreId: number) {
+    const genre = await this.prisma.genre.findUnique({ where: { id: genreId } });
+    if (!genre) {
+      throw new NotFoundException('Genre not found');
+    }
+
+    return genre;
+  }
+
   findReviews(bookId: number) {
     return this.prisma.review.findMany({
       where: { bookId },

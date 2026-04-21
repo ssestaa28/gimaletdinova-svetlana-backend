@@ -1,0 +1,441 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""Автор книг"""
+type AuthorType {
+  """Краткая биография автора"""
+  bio: String
+
+  """Книги автора"""
+  books(
+    """Размер страницы"""
+    limit: Int
+
+    """Номер страницы, начиная с 1"""
+    page: Int
+  ): [BookType!]!
+
+  """Дата и время создания автора"""
+  createdAt: DateTime!
+
+  """Уникальный идентификатор автора"""
+  id: Int!
+
+  """Имя автора"""
+  name: String!
+}
+
+"""Книга в каталоге"""
+type BookType {
+  """Автор книги"""
+  author: AuthorType!
+
+  """Идентификатор автора книги"""
+  authorId: Int!
+
+  """Дата и время создания книги"""
+  createdAt: DateTime!
+
+  """Описание книги"""
+  description: String
+
+  """Жанр книги"""
+  genre: GenreType!
+
+  """Идентификатор жанра книги"""
+  genreId: Int!
+
+  """Уникальный идентификатор книги"""
+  id: Int!
+
+  """Год публикации книги"""
+  publishYear: Int
+
+  """Отзывы о книге"""
+  reviews(
+    """Размер страницы"""
+    limit: Int
+
+    """Номер страницы, начиная с 1"""
+    page: Int
+  ): [ReviewType!]!
+
+  """Название книги"""
+  title: String!
+}
+
+"""Данные для создания автора"""
+input CreateAuthorInput {
+  """Краткая биография автора"""
+  bio: String
+
+  """Имя автора"""
+  name: String!
+}
+
+"""Данные для создания книги"""
+input CreateBookInput {
+  """Идентификатор автора книги"""
+  authorId: Int!
+
+  """Описание книги"""
+  description: String
+
+  """Идентификатор жанра книги"""
+  genreId: Int!
+
+  """Год публикации книги"""
+  publishYear: Int
+
+  """Название книги"""
+  title: String!
+}
+
+"""Данные для создания жанра"""
+input CreateGenreInput {
+  """Название жанра"""
+  name: String!
+}
+
+"""Данные для создания отзыва"""
+input CreateReviewInput {
+  """Идентификатор книги"""
+  bookId: Int!
+
+  """Текст комментария к отзыву"""
+  comment: String
+
+  """Оценка от 1 до 5"""
+  rating: Int!
+
+  """Идентификатор пользователя"""
+  userId: Int!
+}
+
+"""Данные для создания пользователя"""
+input CreateUserInput {
+  """Email пользователя"""
+  email: String!
+
+  """Имя пользователя"""
+  name: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""Жанр книги"""
+type GenreType {
+  """Книги жанра"""
+  books(
+    """Размер страницы"""
+    limit: Int
+
+    """Номер страницы, начиная с 1"""
+    page: Int
+  ): [BookType!]!
+
+  """Дата и время создания жанра"""
+  createdAt: DateTime!
+
+  """Уникальный идентификатор жанра"""
+  id: Int!
+
+  """Название жанра"""
+  name: String!
+}
+
+type Mutation {
+  """Создание нового автора"""
+  createAuthor(
+    """Данные автора для создания"""
+    input: CreateAuthorInput!
+  ): AuthorType!
+
+  """Создание новой книги"""
+  createBook(
+    """Данные книги для создания"""
+    input: CreateBookInput!
+  ): BookType!
+
+  """Создание нового жанра"""
+  createGenre(
+    """Данные жанра для создания"""
+    input: CreateGenreInput!
+  ): GenreType!
+
+  """Создание нового отзыва"""
+  createReview(
+    """Данные отзыва для создания"""
+    input: CreateReviewInput!
+  ): ReviewType!
+
+  """Создание нового пользователя"""
+  createUser(
+    """Данные пользователя для создания"""
+    input: CreateUserInput!
+  ): UserType!
+
+  """Удаление автора"""
+  removeAuthor(
+    """Идентификатор автора"""
+    id: Int!
+  ): AuthorType!
+
+  """Удаление книги"""
+  removeBook(
+    """Идентификатор книги"""
+    id: Int!
+  ): BookType!
+
+  """Удаление жанра"""
+  removeGenre(
+    """Идентификатор жанра"""
+    id: Int!
+  ): GenreType!
+
+  """Удаление отзыва"""
+  removeReview(
+    """Идентификатор отзыва"""
+    id: Int!
+  ): ReviewType!
+
+  """Удаление пользователя"""
+  removeUser(
+    """Идентификатор пользователя"""
+    id: Int!
+  ): UserType!
+
+  """Обновление автора"""
+  updateAuthor(
+    """Идентификатор автора"""
+    id: Int!
+
+    """Данные автора для обновления"""
+    input: UpdateAuthorInput!
+  ): AuthorType!
+
+  """Обновление книги"""
+  updateBook(
+    """Идентификатор книги"""
+    id: Int!
+
+    """Данные книги для обновления"""
+    input: UpdateBookInput!
+  ): BookType!
+
+  """Обновление жанра"""
+  updateGenre(
+    """Идентификатор жанра"""
+    id: Int!
+
+    """Данные жанра для обновления"""
+    input: UpdateGenreInput!
+  ): GenreType!
+
+  """Обновление отзыва"""
+  updateReview(
+    """Идентификатор отзыва"""
+    id: Int!
+
+    """Данные отзыва для обновления"""
+    input: UpdateReviewInput!
+  ): ReviewType!
+
+  """Обновление пользователя"""
+  updateUser(
+    """Идентификатор пользователя"""
+    id: Int!
+
+    """Данные пользователя для обновления"""
+    input: UpdateUserInput!
+  ): UserType!
+}
+
+type Query {
+  """Автор по идентификатору"""
+  author(
+    """Идентификатор автора"""
+    id: Int!
+  ): AuthorType!
+
+  """Список авторов"""
+  authors(
+    """Размер страницы"""
+    limit: Int
+
+    """Номер страницы, начиная с 1"""
+    page: Int
+  ): [AuthorType!]!
+
+  """Книга по идентификатору"""
+  book(
+    """Идентификатор книги"""
+    id: Int!
+  ): BookType!
+
+  """Список книг"""
+  books(
+    """Размер страницы"""
+    limit: Int
+
+    """Номер страницы, начиная с 1"""
+    page: Int
+  ): [BookType!]!
+
+  """Жанр по идентификатору"""
+  genre(
+    """Идентификатор жанра"""
+    id: Int!
+  ): GenreType!
+
+  """Список жанров"""
+  genres(
+    """Размер страницы"""
+    limit: Int
+
+    """Номер страницы, начиная с 1"""
+    page: Int
+  ): [GenreType!]!
+
+  """Отзыв по идентификатору"""
+  review(
+    """Идентификатор отзыва"""
+    id: Int!
+  ): ReviewType!
+
+  """Список отзывов"""
+  reviews(
+    """Размер страницы"""
+    limit: Int
+
+    """Номер страницы, начиная с 1"""
+    page: Int
+  ): [ReviewType!]!
+
+  """Пользователь по идентификатору"""
+  user(
+    """Идентификатор пользователя"""
+    id: Int!
+  ): UserType!
+
+  """Список пользователей"""
+  users(
+    """Размер страницы"""
+    limit: Int
+
+    """Номер страницы, начиная с 1"""
+    page: Int
+  ): [UserType!]!
+}
+
+"""Отзыв на книгу"""
+type ReviewType {
+  """Книга, к которой относится отзыв"""
+  book: BookType!
+
+  """Идентификатор книги"""
+  bookId: Int!
+
+  """Текст комментария к отзыву"""
+  comment: String
+
+  """Дата и время создания отзыва"""
+  createdAt: DateTime!
+
+  """Уникальный идентификатор отзыва"""
+  id: Int!
+
+  """Оценка от 1 до 5"""
+  rating: Int!
+
+  """Пользователь, оставивший отзыв"""
+  user: UserType!
+
+  """Идентификатор пользователя"""
+  userId: Int!
+}
+
+"""Данные для обновления автора"""
+input UpdateAuthorInput {
+  """Краткая биография автора"""
+  bio: String
+
+  """Имя автора"""
+  name: String
+}
+
+"""Данные для обновления книги"""
+input UpdateBookInput {
+  """Идентификатор автора книги"""
+  authorId: Int
+
+  """Описание книги"""
+  description: String
+
+  """Идентификатор жанра книги"""
+  genreId: Int
+
+  """Год публикации книги"""
+  publishYear: Int
+
+  """Название книги"""
+  title: String
+}
+
+"""Данные для обновления жанра"""
+input UpdateGenreInput {
+  """Название жанра"""
+  name: String
+}
+
+"""Данные для обновления отзыва"""
+input UpdateReviewInput {
+  """Идентификатор книги"""
+  bookId: Int
+
+  """Текст комментария к отзыву"""
+  comment: String
+
+  """Оценка от 1 до 5"""
+  rating: Int
+
+  """Идентификатор пользователя"""
+  userId: Int
+}
+
+"""Данные для обновления пользователя"""
+input UpdateUserInput {
+  """Email пользователя"""
+  email: String
+
+  """Имя пользователя"""
+  name: String
+}
+
+"""Пользователь библиотеки"""
+type UserType {
+  """Дата и время создания пользователя"""
+  createdAt: DateTime!
+
+  """Email пользователя"""
+  email: String!
+
+  """Уникальный идентификатор пользователя"""
+  id: Int!
+
+  """Имя пользователя"""
+  name: String!
+
+  """Отзывы пользователя"""
+  reviews(
+    """Размер страницы"""
+    limit: Int
+
+    """Номер страницы, начиная с 1"""
+    page: Int
+  ): [ReviewType!]!
+}

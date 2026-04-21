@@ -68,6 +68,24 @@ export class ReviewsService {
     return review;
   }
 
+  async findUserById(userId: number) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
+  }
+
+  async findBookById(bookId: number) {
+    const book = await this.prisma.book.findUnique({ where: { id: bookId } });
+    if (!book) {
+      throw new NotFoundException('Book not found');
+    }
+
+    return book;
+  }
+
   update(id: number, updateReviewDto: UpdateReviewDto) {
     return this.prisma.review
       .update({
