@@ -25,6 +25,15 @@ export class QueryComplexityPlugin implements ApolloServerPlugin {
       didResolveOperation: async (
         requestContext: GraphQLRequestContextDidResolveOperation<object>,
       ) => {
+        const queryText = requestContext.request.query ?? '';
+        if (
+          requestContext.request.operationName === 'IntrospectionQuery' ||
+          queryText.includes('__schema') ||
+          queryText.includes('__type')
+        ) {
+          return;
+        }
+
         const complexity = getComplexity({
           schema: this.gqlSchemaHost.schema,
           operationName: requestContext.request.operationName,
