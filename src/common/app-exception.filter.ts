@@ -1,4 +1,4 @@
-import {
+﻿import {
   ArgumentsHost,
   Catch,
   ExceptionFilter,
@@ -30,13 +30,16 @@ export class AppExceptionFilter implements ExceptionFilter {
     const acceptsHtml =
       typeof request.accepts === 'function' && Boolean(request.accepts('html'));
 
-    if (acceptsHtml && normalized.statusCode === HttpStatus.NOT_FOUND) {
-      const viewData = this.resolveViewData(normalized.message, request.originalUrl);
+    if (acceptsHtml && normalized.statusCode === 404) {
+      const viewData = this.resolveViewData(
+        normalized.message,
+        request.originalUrl,
+      );
       response.status(HttpStatus.NOT_FOUND).render('not-found', {
-        title: 'РќРµ РЅР°Р№РґРµРЅРѕ',
+        title: 'Не найдено',
         heading: viewData.heading,
         description:
-          'РџСЂРѕРІРµСЂСЊС‚Рµ Р°РґСЂРµСЃ РІ СЃС‚СЂРѕРєРµ Р±СЂР°СѓР·РµСЂР° РёР»Рё РРµСЂРЅРёС‚РµСЃСЊ Рє СЃРїРёСЃРєСѓ СЃСѓС‰РЅРѕСЃС‚РµР№.',
+          'Проверьте адрес в строке браузера или вернитесь к списку сущностей.',
         backUrl: viewData.backUrl,
         year: new Date().getFullYear(),
       });
@@ -72,7 +75,8 @@ export class AppExceptionFilter implements ExceptionFilter {
 
       if (errorResponse && typeof errorResponse === 'object') {
         const payload = errorResponse as Record<string, unknown>;
-        const error = typeof payload.error === 'string' ? payload.error : fallbackError;
+        const error =
+          typeof payload.error === 'string' ? payload.error : fallbackError;
         const message = this.pickMessage(payload.message, exception.message);
 
         return {
@@ -96,7 +100,9 @@ export class AppExceptionFilter implements ExceptionFilter {
     };
   }
 
-  private fromPrisma(exception: Prisma.PrismaClientKnownRequestError): NormalizedError {
+  private fromPrisma(
+    exception: Prisma.PrismaClientKnownRequestError,
+  ): NormalizedError {
     if (exception.code === 'P2025') {
       return {
         statusCode: HttpStatus.NOT_FOUND,
@@ -128,7 +134,10 @@ export class AppExceptionFilter implements ExceptionFilter {
     };
   }
 
-  private resolveViewData(message: string | string[], url: string): NotFoundViewData {
+  private resolveViewData(
+    message: string | string[],
+    url: string,
+  ): NotFoundViewData {
     const normalizedUrl = url.toLowerCase();
     const normalizedMessage = this.messageToText(message).toLowerCase();
 
@@ -137,7 +146,7 @@ export class AppExceptionFilter implements ExceptionFilter {
       normalizedUrl.startsWith('/books') ||
       normalizedUrl.startsWith('/api/books')
     ) {
-      return { heading: 'РљРЅРёРіР° РЅРµ РЅР°Р№РґРµРЅР°', backUrl: '/books' };
+      return { heading: 'Книга не найдена', backUrl: '/books' };
     }
 
     if (
@@ -145,7 +154,7 @@ export class AppExceptionFilter implements ExceptionFilter {
       normalizedUrl.startsWith('/authors') ||
       normalizedUrl.startsWith('/api/authors')
     ) {
-      return { heading: 'РђРІС‚РѕСЂ РЅРµ РЅР°Р№РґРµРЅ', backUrl: '/authors' };
+      return { heading: 'Автор не найден', backUrl: '/authors' };
     }
 
     if (
@@ -153,7 +162,7 @@ export class AppExceptionFilter implements ExceptionFilter {
       normalizedUrl.startsWith('/genres') ||
       normalizedUrl.startsWith('/api/genres')
     ) {
-      return { heading: 'Р–Р°РЅСЂ РЅРµ РЅР°Р№РґРµРЅ', backUrl: '/genres' };
+      return { heading: 'Жанр не найден', backUrl: '/genres' };
     }
 
     if (
@@ -161,7 +170,7 @@ export class AppExceptionFilter implements ExceptionFilter {
       normalizedUrl.startsWith('/reviews') ||
       normalizedUrl.startsWith('/api/reviews')
     ) {
-      return { heading: 'РћС‚Р·С‹РІ РЅРµ РЅР°Р№РґРµРЅ', backUrl: '/reviews' };
+      return { heading: 'Отзыв не найден', backUrl: '/reviews' };
     }
 
     if (
@@ -169,10 +178,10 @@ export class AppExceptionFilter implements ExceptionFilter {
       normalizedUrl.startsWith('/users') ||
       normalizedUrl.startsWith('/api/users')
     ) {
-      return { heading: 'РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ РЅР°Р№РґРµРЅ', backUrl: '/users' };
+      return { heading: 'Пользователь не найден', backUrl: '/users' };
     }
 
-    return { heading: 'РЎС‚СЂР°РЅРёС†Р° РЅРµ РЅР°Р№РґРµРЅР°', backUrl: '/' };
+    return { heading: 'Страница не найдена', backUrl: '/' };
   }
 
   private messageToText(message: string | string[]): string {
