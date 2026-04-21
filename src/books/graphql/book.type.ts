@@ -1,4 +1,4 @@
-import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
+﻿import { Field, GraphQLISODateTime, Int, ObjectType } from '@nestjs/graphql';
 import { AuthorType } from '../../authors/graphql/author.type';
 import { GenreType } from '../../genres/graphql/genre.type';
 import { ReviewType } from '../../reviews/graphql/review.type';
@@ -16,6 +16,9 @@ export class BookType {
 
   @Field(() => Int, { nullable: true, description: 'Год публикации книги' })
   publishYear!: number | null;
+
+  @Field(() => String, { nullable: true, description: 'URL обложки книги в объектном хранилище' })
+  coverUrl!: string | null;
 
   @Field(() => Int, { description: 'Идентификатор автора книги' })
   authorId!: number;

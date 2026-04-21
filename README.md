@@ -39,3 +39,17 @@
 Website: https://m3313-gimaletdinovasvetlana-backend.onrender.com  
 Swagger: https://m3313-gimaletdinovasvetlana-backend.onrender.com/api/docs  
 GraphQL Sandbox: https://m3313-gimaletdinovasvetlana-backend.onrender.com/graphql
+
+## Lab 6 Demo Links
+
+Local:
+- SSR pages: `http://localhost:3000/books`
+- REST list (with ETag/Cache-Control): `http://localhost:3000/api/books`
+- Swagger (REST): `http://localhost:3000/api/docs`
+- GraphQL endpoint: `http://localhost:3000/graphql`
+- Upload book cover (Swagger operation): `POST /api/books/{id}/cover`
+
+Deploy:
+- SSR pages: https://m3313-gimaletdinovasvetlana-backend.onrender.com/books
+- REST list (with ETag/Cache-Control): https://m3313-gimaletdinovasvetlana-backend.onrender.com/api/books
+- Upload book cover endpoint: https://m3313-gimaletdinovasvetlana-backend.onrender.com/api/books/{id}/cover

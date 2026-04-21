@@ -44,6 +44,7 @@ export type BookMinAggregateOutputType = {
   id: number | null
   title: string | null
   description: string | null
+  coverUrl: string | null
   publishYear: number | null
   authorId: number | null
   genreId: number | null
@@ -54,6 +55,7 @@ export type BookMaxAggregateOutputType = {
   id: number | null
   title: string | null
   description: string | null
+  coverUrl: string | null
   publishYear: number | null
   authorId: number | null
   genreId: number | null
@@ -64,6 +66,7 @@ export type BookCountAggregateOutputType = {
   id: number
   title: number
   description: number
+  coverUrl: number
   publishYear: number
   authorId: number
   genreId: number
@@ -90,6 +93,7 @@ export type BookMinAggregateInputType = {
   id?: true
   title?: true
   description?: true
+  coverUrl?: true
   publishYear?: true
   authorId?: true
   genreId?: true
@@ -100,6 +104,7 @@ export type BookMaxAggregateInputType = {
   id?: true
   title?: true
   description?: true
+  coverUrl?: true
   publishYear?: true
   authorId?: true
   genreId?: true
@@ -110,6 +115,7 @@ export type BookCountAggregateInputType = {
   id?: true
   title?: true
   description?: true
+  coverUrl?: true
   publishYear?: true
   authorId?: true
   genreId?: true
@@ -207,6 +213,7 @@ export type BookGroupByOutputType = {
   id: number
   title: string
   description: string | null
+  coverUrl: string | null
   publishYear: number | null
   authorId: number
   genreId: number
@@ -240,6 +247,7 @@ export type BookWhereInput = {
   id?: Prisma.IntFilter<"Book"> | number
   title?: Prisma.StringFilter<"Book"> | string
   description?: Prisma.StringNullableFilter<"Book"> | string | null
+  coverUrl?: Prisma.StringNullableFilter<"Book"> | string | null
   publishYear?: Prisma.IntNullableFilter<"Book"> | number | null
   authorId?: Prisma.IntFilter<"Book"> | number
   genreId?: Prisma.IntFilter<"Book"> | number
@@ -253,6 +261,7 @@ export type BookOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   publishYear?: Prisma.SortOrderInput | Prisma.SortOrder
   authorId?: Prisma.SortOrder
   genreId?: Prisma.SortOrder
@@ -269,6 +278,7 @@ export type BookWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.BookWhereInput | Prisma.BookWhereInput[]
   title?: Prisma.StringFilter<"Book"> | string
   description?: Prisma.StringNullableFilter<"Book"> | string | null
+  coverUrl?: Prisma.StringNullableFilter<"Book"> | string | null
   publishYear?: Prisma.IntNullableFilter<"Book"> | number | null
   authorId?: Prisma.IntFilter<"Book"> | number
   genreId?: Prisma.IntFilter<"Book"> | number
@@ -282,6 +292,7 @@ export type BookOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   publishYear?: Prisma.SortOrderInput | Prisma.SortOrder
   authorId?: Prisma.SortOrder
   genreId?: Prisma.SortOrder
@@ -300,6 +311,7 @@ export type BookScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"Book"> | number
   title?: Prisma.StringWithAggregatesFilter<"Book"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Book"> | string | null
+  coverUrl?: Prisma.StringNullableWithAggregatesFilter<"Book"> | string | null
   publishYear?: Prisma.IntNullableWithAggregatesFilter<"Book"> | number | null
   authorId?: Prisma.IntWithAggregatesFilter<"Book"> | number
   genreId?: Prisma.IntWithAggregatesFilter<"Book"> | number
@@ -309,6 +321,7 @@ export type BookScalarWhereWithAggregatesInput = {
 export type BookCreateInput = {
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   createdAt?: Date | string
   author: Prisma.AuthorCreateNestedOneWithoutBooksInput
@@ -320,6 +333,7 @@ export type BookUncheckedCreateInput = {
   id?: number
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   authorId: number
   genreId: number
@@ -330,6 +344,7 @@ export type BookUncheckedCreateInput = {
 export type BookUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput
@@ -341,6 +356,7 @@ export type BookUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   authorId?: Prisma.IntFieldUpdateOperationsInput | number
   genreId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -352,6 +368,7 @@ export type BookCreateManyInput = {
   id?: number
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   authorId: number
   genreId: number
@@ -361,6 +378,7 @@ export type BookCreateManyInput = {
 export type BookUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -369,6 +387,7 @@ export type BookUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   authorId?: Prisma.IntFieldUpdateOperationsInput | number
   genreId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -389,6 +408,7 @@ export type BookCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverUrl?: Prisma.SortOrder
   publishYear?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   genreId?: Prisma.SortOrder
@@ -406,6 +426,7 @@ export type BookMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverUrl?: Prisma.SortOrder
   publishYear?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   genreId?: Prisma.SortOrder
@@ -416,6 +437,7 @@ export type BookMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  coverUrl?: Prisma.SortOrder
   publishYear?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
   genreId?: Prisma.SortOrder
@@ -543,6 +565,7 @@ export type BookUpdateOneRequiredWithoutReviewsNestedInput = {
 export type BookCreateWithoutAuthorInput = {
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   createdAt?: Date | string
   genre: Prisma.GenreCreateNestedOneWithoutBooksInput
@@ -553,6 +576,7 @@ export type BookUncheckedCreateWithoutAuthorInput = {
   id?: number
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   genreId: number
   createdAt?: Date | string
@@ -592,6 +616,7 @@ export type BookScalarWhereInput = {
   id?: Prisma.IntFilter<"Book"> | number
   title?: Prisma.StringFilter<"Book"> | string
   description?: Prisma.StringNullableFilter<"Book"> | string | null
+  coverUrl?: Prisma.StringNullableFilter<"Book"> | string | null
   publishYear?: Prisma.IntNullableFilter<"Book"> | number | null
   authorId?: Prisma.IntFilter<"Book"> | number
   genreId?: Prisma.IntFilter<"Book"> | number
@@ -601,6 +626,7 @@ export type BookScalarWhereInput = {
 export type BookCreateWithoutGenreInput = {
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   createdAt?: Date | string
   author: Prisma.AuthorCreateNestedOneWithoutBooksInput
@@ -611,6 +637,7 @@ export type BookUncheckedCreateWithoutGenreInput = {
   id?: number
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   authorId: number
   createdAt?: Date | string
@@ -646,6 +673,7 @@ export type BookUpdateManyWithWhereWithoutGenreInput = {
 export type BookCreateWithoutReviewsInput = {
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   createdAt?: Date | string
   author: Prisma.AuthorCreateNestedOneWithoutBooksInput
@@ -656,6 +684,7 @@ export type BookUncheckedCreateWithoutReviewsInput = {
   id?: number
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   authorId: number
   genreId: number
@@ -681,6 +710,7 @@ export type BookUpdateToOneWithWhereWithoutReviewsInput = {
 export type BookUpdateWithoutReviewsInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput
@@ -691,6 +721,7 @@ export type BookUncheckedUpdateWithoutReviewsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   authorId?: Prisma.IntFieldUpdateOperationsInput | number
   genreId?: Prisma.IntFieldUpdateOperationsInput | number
@@ -701,6 +732,7 @@ export type BookCreateManyAuthorInput = {
   id?: number
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   genreId: number
   createdAt?: Date | string
@@ -709,6 +741,7 @@ export type BookCreateManyAuthorInput = {
 export type BookUpdateWithoutAuthorInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   genre?: Prisma.GenreUpdateOneRequiredWithoutBooksNestedInput
@@ -719,6 +752,7 @@ export type BookUncheckedUpdateWithoutAuthorInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   genreId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -729,6 +763,7 @@ export type BookUncheckedUpdateManyWithoutAuthorInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   genreId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -738,6 +773,7 @@ export type BookCreateManyGenreInput = {
   id?: number
   title: string
   description?: string | null
+  coverUrl?: string | null
   publishYear?: number | null
   authorId: number
   createdAt?: Date | string
@@ -746,6 +782,7 @@ export type BookCreateManyGenreInput = {
 export type BookUpdateWithoutGenreInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   author?: Prisma.AuthorUpdateOneRequiredWithoutBooksNestedInput
@@ -756,6 +793,7 @@ export type BookUncheckedUpdateWithoutGenreInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   authorId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -766,6 +804,7 @@ export type BookUncheckedUpdateManyWithoutGenreInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   authorId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -806,6 +845,7 @@ export type BookSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   id?: boolean
   title?: boolean
   description?: boolean
+  coverUrl?: boolean
   publishYear?: boolean
   authorId?: boolean
   genreId?: boolean
@@ -820,6 +860,7 @@ export type BookSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   title?: boolean
   description?: boolean
+  coverUrl?: boolean
   publishYear?: boolean
   authorId?: boolean
   genreId?: boolean
@@ -832,6 +873,7 @@ export type BookSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   title?: boolean
   description?: boolean
+  coverUrl?: boolean
   publishYear?: boolean
   authorId?: boolean
   genreId?: boolean
@@ -844,13 +886,14 @@ export type BookSelectScalar = {
   id?: boolean
   title?: boolean
   description?: boolean
+  coverUrl?: boolean
   publishYear?: boolean
   authorId?: boolean
   genreId?: boolean
   createdAt?: boolean
 }
 
-export type BookOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "publishYear" | "authorId" | "genreId" | "createdAt", ExtArgs["result"]["book"]>
+export type BookOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "coverUrl" | "publishYear" | "authorId" | "genreId" | "createdAt", ExtArgs["result"]["book"]>
 export type BookInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   author?: boolean | Prisma.AuthorDefaultArgs<ExtArgs>
   genre?: boolean | Prisma.GenreDefaultArgs<ExtArgs>
@@ -877,6 +920,7 @@ export type $BookPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     id: number
     title: string
     description: string | null
+    coverUrl: string | null
     publishYear: number | null
     authorId: number
     genreId: number
@@ -1310,6 +1354,7 @@ export interface BookFieldRefs {
   readonly id: Prisma.FieldRef<"Book", 'Int'>
   readonly title: Prisma.FieldRef<"Book", 'String'>
   readonly description: Prisma.FieldRef<"Book", 'String'>
+  readonly coverUrl: Prisma.FieldRef<"Book", 'String'>
   readonly publishYear: Prisma.FieldRef<"Book", 'Int'>
   readonly authorId: Prisma.FieldRef<"Book", 'Int'>
   readonly genreId: Prisma.FieldRef<"Book", 'Int'>

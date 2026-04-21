@@ -107,6 +107,7 @@ export const BookScalarFieldEnum = {
   id: 'id',
   title: 'title',
   description: 'description',
+  coverUrl: 'coverUrl',
   publishYear: 'publishYear',
   authorId: 'authorId',
   genreId: 'genreId',

@@ -38,6 +38,12 @@ export class BookSummaryDto {
   @ApiPropertyOptional({ example: 1957, nullable: true })
   publishYear?: number | null;
 
+  @ApiPropertyOptional({
+    example: 'https://storage.yandexcloud.net/my-bucket/books/1/1713901200000-123.jpg',
+    nullable: true,
+  })
+  coverUrl?: string | null;
+
   @ApiProperty({ example: 1 })
   authorId!: number;
 

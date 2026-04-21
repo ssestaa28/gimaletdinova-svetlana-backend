@@ -7,6 +7,7 @@
 } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { Request, Response } from 'express';
+import { REQUEST_START_TIME_NS } from './request-timing.constants';
 
 type NormalizedError = {
   statusCode: number;
@@ -35,12 +36,14 @@ export class AppExceptionFilter implements ExceptionFilter {
         normalized.message,
         request.originalUrl,
       );
+      const serverElapsedTimeMs = this.resolveElapsedTime(request);
       response.status(HttpStatus.NOT_FOUND).render('not-found', {
         title: 'Не найдено',
         heading: viewData.heading,
         description:
           'Проверьте адрес в строке браузера или вернитесь к списку сущностей.',
         backUrl: viewData.backUrl,
+        serverElapsedTimeMs,
         year: new Date().getFullYear(),
       });
       return;
@@ -90,6 +93,14 @@ export class AppExceptionFilter implements ExceptionFilter {
         statusCode,
         error: fallbackError,
         message: exception.message || fallbackError,
+      };
+    }
+
+    if (exception instanceof Error) {
+      return {
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        error: 'Internal Server Error',
+        message: exception.message || 'Internal server error',
       };
     }
 
@@ -202,5 +213,18 @@ export class AppExceptionFilter implements ExceptionFilter {
 
   private getHttpStatusName(statusCode: number): string {
     return HttpStatus[statusCode] ?? 'Http Error';
+  }
+
+  private resolveElapsedTime(request: Request): number | undefined {
+    const start = (request as Request & Record<string | symbol, unknown>)[
+      REQUEST_START_TIME_NS
+    ];
+
+    if (typeof start !== 'bigint') {
+      return undefined;
+    }
+
+    const elapsedNs = process.hrtime.bigint() - start;
+    return Number(elapsedNs / BigInt(1_000_000));
   }
 }

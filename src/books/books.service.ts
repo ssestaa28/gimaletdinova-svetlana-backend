@@ -1,6 +1,10 @@
-import { Injectable, MessageEvent, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, MessageEvent, NotFoundException } from '@nestjs/common';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import type { Cache } from 'cache-manager';
 import { throwPrismaHttpException } from '../common/prisma-http-exception';
+import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { ObjectStorageService } from '../object-storage/object-storage.service';
 import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
 import { Observable, Subject } from 'rxjs';
@@ -12,12 +16,28 @@ type BookEventPayload = {
   title: string;
   at: string;
 };
+type BookWithRelations = Prisma.BookGetPayload<{
+  include: {
+    author: true;
+    genre: true;
+  };
+}>;
+type PaginatedBooksResult = {
+  items: BookWithRelations[];
+  total: number;
+};
+
+const BOOKS_CACHE_TTL_MS = 5_000;
 
 @Injectable()
 export class BooksService {
   private readonly updates$ = new Subject<BookEventPayload>();
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+    private readonly objectStorageService: ObjectStorageService,
+  ) {}
 
   findAll() {
     return this.prisma.book.findMany({
@@ -30,6 +50,12 @@ export class BooksService {
   }
 
   async findAllPaginated(page: number, limit: number) {
+    const cacheKey = `books:list:${page}:${limit}`;
+    const cached = await this.cacheManager.get<PaginatedBooksResult>(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
     const skip = (page - 1) * limit;
     const [items, total] = await Promise.all([
       this.prisma.book.findMany({
@@ -44,17 +70,31 @@ export class BooksService {
       this.prisma.book.count(),
     ]);
 
-    return { items, total };
+    const result: PaginatedBooksResult = { items, total };
+    await this.cacheManager.set(cacheKey, result, BOOKS_CACHE_TTL_MS);
+    return result;
   }
 
-  findOne(id: number) {
-    return this.prisma.book.findUnique({
+  async findOne(id: number) {
+    const cacheKey = `books:item:${id}`;
+    const cached = await this.cacheManager.get<BookWithRelations>(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
+    const book = await this.prisma.book.findUnique({
       where: { id },
       include: {
         author: true,
         genre: true,
       },
     });
+
+    if (book) {
+      await this.cacheManager.set(cacheKey, book, BOOKS_CACHE_TTL_MS);
+    }
+
+    return book;
   }
 
   async findOneOrThrow(id: number) {
@@ -204,6 +244,26 @@ export class BooksService {
     return deleted;
   }
 
+  async uploadCover(id: number, file: Express.Multer.File) {
+    await this.findOneOrThrow(id);
+
+    const extension = this.detectFileExtension(file);
+    const key = `books/${id}/${Date.now()}-${Math.round(Math.random() * 1e9)}.${extension}`;
+    const coverUrl = await this.objectStorageService.uploadPublicObject({
+      key,
+      body: file.buffer,
+      contentType: file.mimetype,
+    });
+
+    const updated = await this.prisma.book.update({
+      where: { id },
+      data: { coverUrl },
+    });
+
+    await this.cacheManager.del(`books:item:${id}`);
+    return updated;
+  }
+
   getFormData() {
     return Promise.all([
       this.prisma.author.findMany({ orderBy: { name: 'asc' } }),
@@ -250,5 +310,15 @@ export class BooksService {
         data: payload,
       })),
     );
+  }
+
+  private detectFileExtension(file: Express.Multer.File): string {
+    const mimeExtensionMap: Record<string, string> = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+    };
+
+    return mimeExtensionMap[file.mimetype] ?? 'bin';
   }
 }

@@ -1,18 +1,24 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
+  Header,
+  ParseFilePipeBuilder,
   Param,
   Patch,
   Post,
   Query,
   Req,
   Res,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBody,
+  ApiConsumes,
   ApiConflictResponse,
   ApiCreatedResponse,
   ApiNotFoundResponse,
@@ -22,6 +28,7 @@ import {
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
 import {
   BookResponseDto,
@@ -41,6 +48,7 @@ export class BooksApiController {
   constructor(private readonly booksService: BooksService) {}
 
   @Get()
+  @Header('Cache-Control', 'public, max-age=3600, must-revalidate')
   @ApiOperation({ summary: 'Get paginated books list' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 10 })
@@ -68,6 +76,7 @@ export class BooksApiController {
   }
 
   @Get(':id')
+  @Header('Cache-Control', 'public, max-age=3600, must-revalidate')
   @ApiOperation({ summary: 'Get one book by id' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiOkResponse({ type: BookResponseDto })
@@ -78,6 +87,7 @@ export class BooksApiController {
   }
 
   @Get(':id/reviews')
+  @Header('Cache-Control', 'public, max-age=3600, must-revalidate')
   @ApiOperation({ summary: 'Get paginated reviews for book' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -113,6 +123,7 @@ export class BooksApiController {
   }
 
   @Get(':id/reviews/:reviewId')
+  @Header('Cache-Control', 'public, max-age=3600, must-revalidate')
   @ApiOperation({ summary: 'Get one review from a book' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiParam({ name: 'reviewId', type: Number, example: 5 })
@@ -154,5 +165,42 @@ export class BooksApiController {
   @ApiBadRequestResponse({ description: 'Invalid id' })
   remove(@Param() params: IdParamDto) {
     return this.booksService.remove(params.id);
+  }
+
+  @Post(':id/cover')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({ summary: 'Upload book cover to S3-compatible storage' })
+  @ApiParam({ name: 'id', type: Number, example: 1 })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+        },
+      },
+      required: ['file'],
+    },
+  })
+  @ApiOkResponse({ type: BookSummaryDto })
+  @ApiBadRequestResponse({ description: 'Invalid file or id' })
+  @ApiNotFoundResponse({ description: 'Book not found' })
+  async uploadCover(
+    @Param() params: IdParamDto,
+    @UploadedFile(
+      new ParseFilePipeBuilder()
+        .addMaxSizeValidator({ maxSize: 5 * 1024 * 1024 })
+        .addFileTypeValidator({ fileType: /^image\/(jpeg|png|webp)$/ })
+        .build({
+          errorHttpStatusCode: 400,
+          fileIsRequired: true,
+          exceptionFactory: (error) => new BadRequestException(error),
+        }),
+    )
+    file: Express.Multer.File,
+  ) {
+    return this.booksService.uploadCover(params.id, file);
   }
 }

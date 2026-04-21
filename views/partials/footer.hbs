@@ -1,3 +1,24 @@
 <footer>
-  <div>© {{year}} Online Library</div>
+  <div>&copy; {{year}} Online Library</div>
+  {{#if serverElapsedTimeMs}}
+    <div class="request-timing">
+      <span>Server: {{serverElapsedTimeMs}} ms</span>
+      <span>|</span>
+      <span>Client: <span id="client-elapsed-time">calculating...</span></span>
+    </div>
+    <script>
+      (function () {
+        const target = document.getElementById('client-elapsed-time');
+        if (!target) return;
+
+        const navigationEntry = performance.getEntriesByType('navigation')[0];
+        if (navigationEntry && typeof navigationEntry.duration === 'number') {
+          target.textContent = Math.round(navigationEntry.duration) + ' ms';
+          return;
+        }
+
+        target.textContent = Math.round(performance.now()) + ' ms';
+      })();
+    </script>
+  {{/if}}
 </footer>

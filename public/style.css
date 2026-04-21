@@ -201,6 +201,14 @@ footer {
   color: #555;
 }
 
+.request-timing {
+  margin-top: 6px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 h1 {
   font-size: 2rem;
 }
@@ -1216,6 +1224,125 @@ h3 {
   margin: 12px 0 0;
 }
 
+.book-show-page {
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(53, 121, 8, 0.24);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.book-show-description {
+  margin: 0 0 14px;
+}
+
+.book-show-cover {
+  margin: 0 0 16px;
+}
+
+.book-show-cover-title {
+  margin-bottom: 8px;
+}
+
+.book-cover-image {
+  display: block;
+  max-width: 280px;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(53, 121, 8, 0.25);
+  margin-bottom: 10px;
+}
+
+.book-show-cover-link-wrap {
+  margin: 0;
+}
+
+.book-show-cover-link {
+  font-weight: 600;
+}
+
+.book-cover-form {
+  margin: 0 0 16px;
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+}
+
+.book-cover-field {
+  margin: 0;
+}
+
+.book-cover-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.book-cover-file-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+
+.book-cover-field .book-cover-file-button {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #4f8e30;
+  background: rgba(255, 255, 255, 0.45);
+  color: #1f4f16;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  width: fit-content;
+  min-width: 140px;
+  text-align: center;
+  margin-bottom: 0;
+}
+
+.book-cover-file-button:hover {
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.book-cover-file-name {
+  display: inline-block;
+  margin-left: 10px;
+  color: #33443a;
+  word-break: break-word;
+}
+
+.book-cover-submit {
+  justify-self: start;
+  min-width: 140px;
+  border-radius: 10px;
+}
+
+.book-show-actions {
+  display: grid;
+  gap: 10px;
+  max-width: 260px;
+  margin-bottom: 12px;
+}
+
+.book-show-edit-link,
+.book-show-back-link {
+  display: inline-block;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.book-show-delete-btn {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.book-show-back-wrap {
+  margin: 0;
+}
+
 .user-show-email {
   margin: 0 0 14px;
 }
@@ -1259,12 +1386,32 @@ h3 {
 
 @media (max-width: 576px) {
   .book-form-page,
-  .user-show-page {
+  .user-show-page,
+  .book-show-page {
     padding: 14px;
   }
 
   .book-submit {
     width: 100%;
+  }
+
+  .book-cover-submit {
+    width: 100%;
+  }
+
+  .book-cover-file-button {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .book-cover-file-name {
+    margin-left: 0;
+    display: block;
+  }
+
+  .book-show-actions {
+    max-width: none;
   }
 
   .user-show-actions {

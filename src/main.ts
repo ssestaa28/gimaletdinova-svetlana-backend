@@ -2,8 +2,12 @@
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppExceptionFilter } from './common/app-exception.filter';
+import { ETagInterceptor } from './common/etag.interceptor';
+import { RequestTimingInterceptor } from './common/request-timing.interceptor';
+import { REQUEST_START_TIME_NS } from './common/request-timing.constants';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
 import * as hbs from 'hbs';
@@ -14,14 +18,26 @@ type HbsEngine = {
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.use((req, _res, next) => {
+    const request = req as Record<string | symbol, unknown>;
+    if (typeof request[REQUEST_START_TIME_NS] !== 'bigint') {
+      request[REQUEST_START_TIME_NS] = process.hrtime.bigint();
+    }
+    next();
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
       whitelist: true,
       forbidNonWhitelisted: true,
     }),
-    );
+  );
   app.useGlobalFilters(new AppExceptionFilter());
+  app.useGlobalInterceptors(
+    new ETagInterceptor(),
+    new RequestTimingInterceptor(app.get(Reflector)),
+  );
 
   const projectRoot = process.cwd();
   app.useStaticAssets(join(projectRoot, 'public'));

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -9,9 +10,13 @@ import {
   Param,
   Patch,
   Post,
+  ParseFilePipeBuilder,
   Redirect,
   Render,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { BooksService } from './books.service';
 import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
@@ -99,6 +104,27 @@ export class BooksController {
   @Redirect('/books')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.booksService.remove(id);
+  }
+
+  @Post(':id/cover')
+  @UseInterceptors(FileInterceptor('file'))
+  @Redirect('/books')
+  async uploadCover(
+    @Param('id', ParseIntPipe) id: number,
+    @UploadedFile(
+      new ParseFilePipeBuilder()
+        .addMaxSizeValidator({ maxSize: 5 * 1024 * 1024 })
+        .addFileTypeValidator({ fileType: /^image\/(jpeg|png|webp)$/ })
+        .build({
+          errorHttpStatusCode: 400,
+          fileIsRequired: true,
+          exceptionFactory: (error) => new BadRequestException(error),
+        }),
+    )
+    file: Express.Multer.File,
+  ) {
+    await this.booksService.uploadCover(id, file);
+    return { url: `/books/${id}` };
   }
 
   @Patch(':id')
