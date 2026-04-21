@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { ApolloServerPluginLandingPageLocalDefault } from '@apollo/server/plugin/landingPage/default';
 import { join } from 'node:path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -23,6 +24,7 @@ import { ReviewsModule } from './reviews/reviews.module';
       path: '/graphql',
       introspection: true,
       csrfPrevention: false,
+      plugins: [ApolloServerPluginLandingPageLocalDefault({ embed: true })],
       context: ({ req, res }) => ({ req, res }),
     }),
     PrismaModule,
