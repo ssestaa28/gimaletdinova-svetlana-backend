@@ -19,8 +19,10 @@ import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConsumes,
+  ApiHeader,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiNotModifiedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -57,6 +59,12 @@ export class BooksApiController {
     type: BookResponseDto,
     isArray: true,
   })
+  @ApiHeader({
+    name: 'If-None-Match',
+    required: false,
+    description: 'ETag from previous response to validate cache',
+  })
+  @ApiNotModifiedResponse({ description: 'Not Modified (ETag matched)' })
   @ApiBadRequestResponse({ description: 'Invalid pagination query' })
   async findAll(
     @Query() query: PaginationQueryDto,
@@ -80,6 +88,12 @@ export class BooksApiController {
   @ApiOperation({ summary: 'Get one book by id' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiOkResponse({ type: BookResponseDto })
+  @ApiHeader({
+    name: 'If-None-Match',
+    required: false,
+    description: 'ETag from previous response to validate cache',
+  })
+  @ApiNotModifiedResponse({ description: 'Not Modified (ETag matched)' })
   @ApiNotFoundResponse({ description: 'Book not found' })
   @ApiBadRequestResponse({ description: 'Invalid id' })
   async findOne(@Param() params: IdParamDto) {
@@ -97,6 +111,12 @@ export class BooksApiController {
     type: ReviewResponseDto,
     isArray: true,
   })
+  @ApiHeader({
+    name: 'If-None-Match',
+    required: false,
+    description: 'ETag from previous response to validate cache',
+  })
+  @ApiNotModifiedResponse({ description: 'Not Modified (ETag matched)' })
   @ApiNotFoundResponse({ description: 'Book not found' })
   @ApiBadRequestResponse({ description: 'Invalid path/query parameters' })
   async findReviews(
@@ -128,6 +148,12 @@ export class BooksApiController {
   @ApiParam({ name: 'id', type: Number, example: 1 })
   @ApiParam({ name: 'reviewId', type: Number, example: 5 })
   @ApiOkResponse({ type: ReviewResponseDto })
+  @ApiHeader({
+    name: 'If-None-Match',
+    required: false,
+    description: 'ETag from previous response to validate cache',
+  })
+  @ApiNotModifiedResponse({ description: 'Not Modified (ETag matched)' })
   @ApiNotFoundResponse({ description: 'Book or review not found' })
   @ApiBadRequestResponse({ description: 'Invalid path parameters' })
   async findReview(@Param() params: IdReviewIdParamDto) {

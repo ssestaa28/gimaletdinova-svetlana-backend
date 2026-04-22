@@ -26,6 +26,10 @@ export class ETagInterceptor implements NestInterceptor {
       return next.handle();
     }
 
+    if (!response.getHeader('Cache-Control')) {
+      response.setHeader('Cache-Control', 'public, no-cache, must-revalidate');
+    }
+
     return next.handle().pipe(
       mergeMap((data: unknown) => {
         if (data === undefined || data === null) {
@@ -71,7 +75,10 @@ export class ETagInterceptor implements NestInterceptor {
     return `"${hash}"`;
   }
 
-  private isNotModified(ifNoneMatchHeader: string | string[] | undefined, etag: string): boolean {
+  private isNotModified(
+    ifNoneMatchHeader: string | string[] | undefined,
+    etag: string,
+  ): boolean {
     if (!ifNoneMatchHeader) {
       return false;
     }
@@ -80,9 +87,21 @@ export class ETagInterceptor implements NestInterceptor {
       ? ifNoneMatchHeader.join(',')
       : ifNoneMatchHeader;
 
+    const normalizedEtag = this.normalizeEtag(etag);
+
     return headerValue
       .split(',')
       .map((candidate) => candidate.trim())
-      .some((candidate) => candidate === '*' || candidate === etag);
+      .some((candidate) => {
+        if (candidate === '*') {
+          return true;
+        }
+
+        return this.normalizeEtag(candidate) === normalizedEtag;
+      });
+  }
+
+  private normalizeEtag(value: string): string {
+    return value.replace(/^W\//, '').trim();
   }
 }

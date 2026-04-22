@@ -5,15 +5,18 @@ import {
   Logger,
   NestInterceptor,
 } from '@nestjs/common';
+import { RENDER_METADATA } from '@nestjs/common/constants';
 import { Reflector } from '@nestjs/core';
 import { GqlExecutionContext } from '@nestjs/graphql';
-import { RENDER_METADATA } from '@nestjs/common/constants';
 import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { REQUEST_START_TIME_NS } from './request-timing.constants';
 
 type RenderModel = Record<string, unknown>;
 type RequestWithTiming = Record<string | symbol, unknown>;
+type ResponseLike = {
+  setHeader: (name: string, value: string) => void;
+};
 
 @Injectable()
 export class RequestTimingInterceptor implements NestInterceptor {
@@ -76,14 +79,15 @@ export class RequestTimingInterceptor implements NestInterceptor {
       return;
     }
 
-    const headerValue = `${elapsedMs}ms`;
+    const elapsedValue = `${elapsedMs}ms`;
+    const timingValue = `app;dur=${elapsedMs}`;
 
     if (context.getType<string>() === 'graphql') {
       const gqlContext = GqlExecutionContext.create(context);
-      const gqlResponse = gqlContext.getContext<{ res?: { setHeader: (name: string, value: string) => void } }>()
-        ?.res;
-
-      gqlResponse?.setHeader('X-Elapsed-Time', headerValue);
+      const gqlResponse = gqlContext.getContext<{ res?: ResponseLike }>()?.res;
+      gqlResponse?.setHeader('X-Elapsed-Time', elapsedValue);
+      gqlResponse?.setHeader('X-Response-Time', elapsedValue);
+      gqlResponse?.setHeader('Server-Timing', timingValue);
       return;
     }
 
@@ -91,11 +95,10 @@ export class RequestTimingInterceptor implements NestInterceptor {
       return;
     }
 
-    const response = context
-      .switchToHttp()
-      .getResponse<{ setHeader: (name: string, value: string) => void }>();
-
-    response?.setHeader('X-Elapsed-Time', headerValue);
+    const response = context.switchToHttp().getResponse<ResponseLike>();
+    response?.setHeader('X-Elapsed-Time', elapsedValue);
+    response?.setHeader('X-Response-Time', elapsedValue);
+    response?.setHeader('Server-Timing', timingValue);
   }
 
   private attachStartTimeToRequest(context: ExecutionContext, start: bigint): void {
