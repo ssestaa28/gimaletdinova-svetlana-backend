@@ -10,10 +10,13 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import { PublicAccess } from '../auth/public-access.decorator';
+import { Roles } from '../auth/roles.decorator';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -21,6 +24,7 @@ import {
   ApiParam,
   ApiQuery,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import {
@@ -40,6 +44,7 @@ import { UpdateGenreDto } from './dto/update-genre.dto';
 export class GenresApiController {
   constructor(private readonly genresService: GenresService) {}
 
+  @PublicAccess()
   @Get()
   @ApiOperation({ summary: 'Get paginated genres list' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -63,6 +68,7 @@ export class GenresApiController {
     return result.items;
   }
 
+  @PublicAccess()
   @Get(':id')
   @ApiOperation({ summary: 'Get one genre by id' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -73,6 +79,7 @@ export class GenresApiController {
     return this.genresService.findOneOrThrow(params.id);
   }
 
+  @PublicAccess()
   @Get(':id/books')
   @ApiOperation({ summary: 'Get paginated books for genre' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -104,6 +111,7 @@ export class GenresApiController {
     return result.items;
   }
 
+  @PublicAccess()
   @Get(':id/books/:bookId')
   @ApiOperation({ summary: 'Get one book from genre' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -116,6 +124,8 @@ export class GenresApiController {
     return this.genresService.findBookOrThrow(params.id, params.bookId);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Post()
   @ApiOperation({ summary: 'Create genre' })
   @ApiBody({ type: CreateGenreDto })
@@ -126,6 +136,8 @@ export class GenresApiController {
     return this.genresService.create(createGenreDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Patch(':id')
   @ApiOperation({ summary: 'Update genre' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -138,6 +150,9 @@ export class GenresApiController {
     return this.genresService.update(params.id, updateGenreDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @Roles('admin')
   @Delete(':id')
   @ApiOperation({ summary: 'Delete genre' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -148,3 +163,6 @@ export class GenresApiController {
     return this.genresService.remove(params.id);
   }
 }
+
+
+

@@ -1,4 +1,4 @@
-# Online Library
+﻿# Online Library
 
 Многомодульное backend-приложение онлайн-библиотеки на NestJS.
 
@@ -7,9 +7,10 @@
 - NestJS
 - PostgreSQL
 - Prisma
-- Handlebars
+- Handlebars (SSR)
 - Swagger
 - GraphQL (Apollo, code-first)
+- SuperTokens (Authentication as a Service)
 
 ## Сущности
 
@@ -31,14 +32,42 @@
 ## Local Links
 
 - Website: `http://localhost:3000`
+- Login page: `http://localhost:3000/login`
 - Swagger: `http://localhost:3000/api/docs`
 - GraphQL Sandbox: `http://localhost:3000/graphql`
 
 ## Deploy Links
 
-Website: https://m3313-gimaletdinovasvetlana-backend.onrender.com  
-Swagger: https://m3313-gimaletdinovasvetlana-backend.onrender.com/api/docs  
-GraphQL Sandbox: https://m3313-gimaletdinovasvetlana-backend.onrender.com/graphql
+- Website: https://m3313-gimaletdinovasvetlana-backend.onrender.com
+- Login page: https://m3313-gimaletdinovasvetlana-backend.onrender.com/login
+- Swagger: https://m3313-gimaletdinovasvetlana-backend.onrender.com/api/docs
+- GraphQL Sandbox: https://m3313-gimaletdinovasvetlana-backend.onrender.com/graphql
+
+## ЛР7: что реализовано
+
+- Подключён SuperTokens (Managed Core) через отдельный инфраструктурный `auth`-модуль.
+- `AuthModule` сделан динамическим (`registerAsync`) и читает конфиг из env.
+- Реализован глобальный `AuthGuard` + декоратор `@PublicAccess`.
+- Реализован `RolesGuard` + декоратор `@Roles('user' | 'admin')`.
+- Реализован middleware для редиректа неавторизованных SSR-запросов на `/login`.
+- В `main.ts` настроен CORS под cookie/auth headers SuperTokens.
+- В Swagger добавлена cookie-схема авторизации (`sAccessToken`) и protected-методы отмечены замками.
+- Текущий пользователь прокидывается в SSR-контекст (шапка показывает профиль/роль/выход).
+
+## Проверка ЛР7 (быстрый сценарий)
+
+1. Открыть `http://localhost:3000/login`.
+2. Зарегистрироваться (новый email) или войти (существующий email).
+3. Проверить, что в шапке отображаются имя, роль, кнопки `Профиль` и `Выйти`.
+4. Открыть Swagger `http://localhost:3000/api/docs` и проверить:
+   - публичный `GET` даёт `200` без входа;
+   - protected `POST/PATCH/DELETE` без входа дают `401`;
+   - под обычным `user` часть служебных методов даёт `403`;
+   - под `admin` служебные методы доступны.
+5. Проверить SSR-ограничения:
+   - неавторизованный доступ к служебным страницам редиректит на `/login`;
+   - редактирование своего профиля доступно пользователю;
+   - служебные create/edit/delete страницы по сущностям ограничены ролью `admin`.
 
 ## Lab 6 Demo Links
 

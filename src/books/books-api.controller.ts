@@ -15,12 +15,15 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
+import { PublicAccess } from '../auth/public-access.decorator';
+import { Roles } from '../auth/roles.decorator';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConsumes,
   ApiHeader,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNotModifiedResponse,
   ApiNotFoundResponse,
@@ -29,6 +32,7 @@ import {
   ApiParam,
   ApiQuery,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
@@ -49,6 +53,7 @@ import { UpdateBookDto } from './dto/update-book.dto';
 export class BooksApiController {
   constructor(private readonly booksService: BooksService) {}
 
+  @PublicAccess()
   @Get()
   @Header('Cache-Control', 'public, max-age=3600, must-revalidate')
   @ApiOperation({ summary: 'Get paginated books list' })
@@ -83,6 +88,7 @@ export class BooksApiController {
     return result.items;
   }
 
+  @PublicAccess()
   @Get(':id')
   @Header('Cache-Control', 'public, max-age=3600, must-revalidate')
   @ApiOperation({ summary: 'Get one book by id' })
@@ -100,6 +106,7 @@ export class BooksApiController {
     return this.booksService.findOneOrThrow(params.id);
   }
 
+  @PublicAccess()
   @Get(':id/reviews')
   @Header('Cache-Control', 'public, max-age=3600, must-revalidate')
   @ApiOperation({ summary: 'Get paginated reviews for book' })
@@ -142,6 +149,7 @@ export class BooksApiController {
     return result.items;
   }
 
+  @PublicAccess()
   @Get(':id/reviews/:reviewId')
   @Header('Cache-Control', 'public, max-age=3600, must-revalidate')
   @ApiOperation({ summary: 'Get one review from a book' })
@@ -161,6 +169,8 @@ export class BooksApiController {
     return this.booksService.findReviewOrThrow(params.id, params.reviewId);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Post()
   @ApiOperation({ summary: 'Create book' })
   @ApiBody({ type: CreateBookDto })
@@ -171,6 +181,8 @@ export class BooksApiController {
     return this.booksService.create(createBookDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Patch(':id')
   @ApiOperation({ summary: 'Update book' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -183,6 +195,9 @@ export class BooksApiController {
     return this.booksService.update(params.id, updateBookDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @Roles('admin')
   @Delete(':id')
   @ApiOperation({ summary: 'Delete book' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -193,6 +208,8 @@ export class BooksApiController {
     return this.booksService.remove(params.id);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Post(':id/cover')
   @UseInterceptors(FileInterceptor('file'))
   @ApiOperation({ summary: 'Upload book cover to S3-compatible storage' })
@@ -230,3 +247,6 @@ export class BooksApiController {
     return this.booksService.uploadCover(params.id, file);
   }
 }
+
+
+

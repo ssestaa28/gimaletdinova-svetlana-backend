@@ -10,6 +10,8 @@
   Redirect,
   Render,
 } from '@nestjs/common';
+import { PublicAccess } from '../auth/public-access.decorator';
+import { Roles } from '../auth/roles.decorator';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { ReviewsService } from './reviews.service';
 import { UpdateReviewDto } from './dto/update-review.dto';
@@ -24,6 +26,7 @@ type ReviewViewModel = {
 export class ReviewsController {
   constructor(private readonly reviewsService: ReviewsService) {}
 
+  @PublicAccess()
   @Get()
   @Render('reviews/index')
   async findAll() {
@@ -36,6 +39,7 @@ export class ReviewsController {
   }
 
   @Get('add')
+  @Roles('admin')
   @Render('reviews/add')
   async addForm() {
     const [users, books] = await this.reviewsService.getFormData();
@@ -49,6 +53,7 @@ export class ReviewsController {
   }
 
   @Get(':id/edit')
+  @Roles('admin')
   @Render('reviews/edit')
   async editForm(@Param('id', ParseIntPipe) id: number) {
     const formData = await this.reviewsService.getEditFormDataOrThrow(id);
@@ -63,6 +68,7 @@ export class ReviewsController {
     };
   }
 
+  @PublicAccess()
   @Get(':id')
   @Render('reviews/show')
   async findOne(@Param('id', ParseIntPipe) id: number) {
@@ -75,6 +81,7 @@ export class ReviewsController {
   }
 
   @Post()
+  @Roles('admin')
   @Redirect('/reviews')
   async create(@Body() createReviewDto: CreateReviewDto) {
     const created = await this.reviewsService.create(createReviewDto);
@@ -82,6 +89,7 @@ export class ReviewsController {
   }
 
   @Post(':id/edit')
+  @Roles('admin')
   @Redirect('/reviews')
   async updateForm(
     @Param('id', ParseIntPipe) id: number,
@@ -92,6 +100,7 @@ export class ReviewsController {
   }
 
   @Post(':id/delete')
+  @Roles('admin')
   @Redirect('/reviews')
   removeForm(@Param('id', ParseIntPipe) id: number) {
     return this.reviewsService.remove(id);
@@ -129,6 +138,8 @@ export class ReviewsController {
   }
 
   private buildStars(rating: number): string {
-    return `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`;
+    return `${'?'.repeat(rating)}${'?'.repeat(5 - rating)}`;
   }
 }
+
+

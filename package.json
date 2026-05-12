@@ -55,6 +55,7 @@
     "prisma": "^7.5.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "supertokens-node": "^24.0.2",
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {

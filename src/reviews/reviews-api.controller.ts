@@ -10,10 +10,13 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import { PublicAccess } from '../auth/public-access.decorator';
+import { Roles } from '../auth/roles.decorator';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -21,6 +24,7 @@ import {
   ApiParam,
   ApiQuery,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import {
@@ -39,6 +43,7 @@ import { UpdateReviewDto } from './dto/update-review.dto';
 export class ReviewsApiController {
   constructor(private readonly reviewsService: ReviewsService) {}
 
+  @PublicAccess()
   @Get()
   @ApiOperation({ summary: 'Get paginated reviews list' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -62,6 +67,7 @@ export class ReviewsApiController {
     return result.items;
   }
 
+  @PublicAccess()
   @Get(':id')
   @ApiOperation({ summary: 'Get one review by id' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -72,6 +78,8 @@ export class ReviewsApiController {
     return this.reviewsService.findOneOrThrow(params.id);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Post()
   @ApiOperation({ summary: 'Create review' })
   @ApiBody({ type: CreateReviewDto })
@@ -82,6 +90,8 @@ export class ReviewsApiController {
     return this.reviewsService.create(createReviewDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Patch(':id')
   @ApiOperation({ summary: 'Update review' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -94,6 +104,9 @@ export class ReviewsApiController {
     return this.reviewsService.update(params.id, updateReviewDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @Roles('admin')
   @Delete(':id')
   @ApiOperation({ summary: 'Delete review' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -104,3 +117,6 @@ export class ReviewsApiController {
     return this.reviewsService.remove(params.id);
   }
 }
+
+
+

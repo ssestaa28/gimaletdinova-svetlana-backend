@@ -11,6 +11,10 @@ import { REQUEST_START_TIME_NS } from './common/request-timing.constants';
 import { join } from 'node:path';
 import { AppModule } from './app.module';
 import * as hbs from 'hbs';
+import {
+  errorHandler as supertokensErrorHandler,
+  middleware as supertokensMiddleware,
+} from 'supertokens-node/framework/express';
 
 type HbsEngine = {
   registerPartials: (directoryName: string, callback?: () => void) => void;
@@ -50,12 +54,38 @@ async function bootstrap() {
   hbsEngine.registerPartials(join(projectRoot, 'views', 'partials'));
 
   const configService = app.get(ConfigService);
+  const websiteDomain =
+    configService.get<string>('ST_WEBSITE_DOMAIN') ?? 'http://localhost:3000';
+
+  app.enableCors({
+    origin: [websiteDomain],
+    credentials: true,
+    allowedHeaders: [
+      'content-type',
+      'authorization',
+      'rid',
+      'fdi-version',
+      'anti-csrf',
+      'st-auth-mode',
+    ],
+    exposedHeaders: ['front-token', 'anti-csrf'],
+  });
+
+  app.use(supertokensMiddleware());
+  app.use(supertokensErrorHandler());
+
   const port = Number(configService.get<string>('PORT') ?? 3000);
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Library REST API')
     .setDescription('Documentation for lab 4 REST API')
     .setVersion('1.0.0')
+    .addCookieAuth('sAccessToken', {
+      type: 'apiKey',
+      in: 'cookie',
+      name: 'sAccessToken',
+      description: 'SuperTokens access token cookie',
+    })
     .build();
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, swaggerDocument);

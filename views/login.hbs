@@ -1,26 +1,123 @@
 ﻿{{> layout_start}}
   <section class="login-page">
-    <h1>Вход</h1>
+    <h1>Вход в систему</h1>
 
-    {{#if hasUsers}}
-      <form class="login-form" method="post" action="/login">
-        <p class="login-field">
-          <label for="login-user-id">Выберите пользователя</label>
-          <select id="login-user-id" name="userId" required>
-            <option value="" disabled selected>Выберите аккаунт</option>
-            {{#each users}}
-              <option value="{{id}}">{{name}} ({{email}})</option>
-            {{/each}}
-          </select>
-        </p>
-        <button class="login-submit" type="submit">Войти</button>
-      </form>
-    {{else}}
-      <p class="login-empty">Пользователи пока не созданы.</p>
-    {{/if}}
+    <form id="st-auth-form" class="login-form" autocomplete="on">
+      <p class="login-field">
+        <label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email" required />
+      </p>
 
-    <p class="login-actions">
-      <a class="login-register-link" href="/users/add">Зарегистрироваться</a>
-    </p>
+      <p class="login-field">
+        <label for="login-password">Пароль</label>
+        <input id="login-password" name="password" type="password" minlength="8" required />
+      </p>
+
+      <div class="login-actions-row">
+        <button id="login-submit" class="login-submit" type="submit">Войти</button>
+        <button id="register-submit" class="login-submit" type="button">Зарегистрироваться</button>
+      </div>
+
+      <p id="auth-status" class="login-empty" hidden></p>
+    </form>
   </section>
+
+  <script>
+    (() => {
+      const apiBasePath = '{{apiBasePath}}';
+      const form = document.getElementById('st-auth-form');
+      const loginButton = document.getElementById('login-submit');
+      const registerButton = document.getElementById('register-submit');
+      const status = document.getElementById('auth-status');
+
+      const setStatus = (message, isError = false) => {
+        status.hidden = false;
+        status.textContent = message;
+        status.style.color = isError ? '#7a1010' : '#0f3d17';
+      };
+
+      const getPayload = () => {
+        const data = new FormData(form);
+        return {
+          formFields: [
+            { id: 'email', value: String(data.get('email') || '').trim() },
+            { id: 'password', value: String(data.get('password') || '') },
+          ],
+        };
+      };
+
+      const sendAuth = async (path) => {
+        const payload = getPayload();
+        if (!payload.formFields[0].value || !payload.formFields[1].value) {
+          setStatus('Введите email и пароль', true);
+          return null;
+        }
+
+        const response = await fetch(`${apiBasePath}${path}`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            'rid': 'emailpassword',
+            'st-auth-mode': 'cookie',
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const body = await response.json().catch(() => null);
+        return { ok: response.ok, body };
+      };
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const result = await sendAuth('/signin');
+        if (!result) return;
+
+        if (result.ok && result.body?.status === 'OK') {
+          window.location.href = '/';
+          return;
+        }
+
+        if (result.body?.status === 'WRONG_CREDENTIALS_ERROR') {
+          setStatus('Неверный email или пароль.', true);
+          return;
+        }
+
+        if (result.body?.status === 'FIELD_ERROR') {
+          const firstError = result.body?.formFields?.[0]?.error;
+          if (typeof firstError === 'string' && firstError.trim().length > 0) {
+            setStatus(firstError, true);
+            return;
+          }
+        }
+
+        setStatus('Не удалось войти. Проверьте данные.', true);
+      });
+
+      registerButton.addEventListener('click', async () => {
+        const result = await sendAuth('/signup');
+        if (!result) return;
+
+        if (result.ok && result.body?.status === 'OK') {
+          window.location.href = '/';
+          return;
+        }
+
+        if (result.body?.status === 'EMAIL_ALREADY_EXISTS_ERROR') {
+          setStatus('Такой email уже зарегистрирован. Используйте вход.', true);
+          return;
+        }
+
+        if (result.body?.status === 'FIELD_ERROR') {
+          const firstError = result.body?.formFields?.[0]?.error;
+          if (typeof firstError === 'string' && firstError.trim().length > 0) {
+            setStatus(firstError, true);
+            return;
+          }
+        }
+
+        setStatus('Не удалось зарегистрироваться.', true);
+      });
+    })();
+  </script>
 {{> layout_end}}

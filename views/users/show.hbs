@@ -17,10 +17,14 @@
     </ul>
 
     <div class="user-show-actions">
-      <a class="user-show-edit" href="/users/{{user.id}}/edit">Редактировать</a>
-      <form method="post" action="/users/{{user.id}}/delete">
-        <button class="user-show-delete" type="submit">Удалить</button>
-      </form>
+      {{#if canEditUser}}
+        <a class="user-show-edit" href="/users/{{user.id}}/edit">Редактировать</a>
+      {{/if}}
+      {{#if canDeleteUser}}
+        <form method="post" action="/users/{{user.id}}/delete">
+          <button class="user-show-delete" type="submit">Удалить</button>
+        </form>
+      {{/if}}
       <a class="back-link" href="/users">Назад к списку</a>
     </div>
   </section>

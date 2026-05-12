@@ -1,50 +1,28 @@
-﻿import { Body, Controller, Get, Post, Query, Redirect, Render } from '@nestjs/common';
-import { PrismaService } from './prisma/prisma.service';
+﻿import { Controller, Get, Post, Redirect, Render, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import Session from 'supertokens-node/recipe/session';
+import { PublicAccess } from './auth/public-access.decorator';
 
 @Controller()
+@PublicAccess()
 export class AppController {
-  constructor(private readonly prisma: PrismaService) {}
-
   @Get()
   @Render('index')
-  async getHome(@Query('auth') auth?: string, @Query('userId') userId?: string) {
-    const parsedUserId = Number(userId);
-    const user =
-      Number.isInteger(parsedUserId) && parsedUserId > 0
-        ? await this.prisma.user.findUnique({ where: { id: parsedUserId } })
-        : null;
-
-    const isAuth = auth === '1';
-    const isUserAuth = Boolean(user);
+  getHome(@Req() req: Request) {
+    const isAuth = Boolean((req as Request & { authUser?: unknown }).authUser);
 
     return {
       title: 'Online Library',
-      message:
-        isUserAuth || isAuth ? 'Вы вошли как пользователь' : 'Вы не авторизованы',
-      isAuth: isUserAuth || isAuth,
-      userName: user?.name ?? 'admgs',
-      userId: user?.id ?? null,
+      message: isAuth ? 'Сессия активна' : 'Вы не авторизованы',
       year: new Date().getFullYear(),
     };
   }
 
   @Get('about')
   @Render('about')
-  async getAbout(@Query('auth') auth?: string, @Query('userId') userId?: string) {
-    const parsedUserId = Number(userId);
-    const user =
-      Number.isInteger(parsedUserId) && parsedUserId > 0
-        ? await this.prisma.user.findUnique({ where: { id: parsedUserId } })
-        : null;
-
-    const isAuth = auth === '1';
-    const isUserAuth = Boolean(user);
-
+  getAbout() {
     return {
       title: 'Online Library',
-      isAuth: isUserAuth || isAuth,
-      userName: user?.name ?? 'admgs',
-      userId: user?.id ?? null,
       year: new Date().getFullYear(),
       description: 'Демо-страница для шаблонов и partials.',
     };
@@ -52,33 +30,22 @@ export class AppController {
 
   @Get('login')
   @Render('login')
-  async loginForm() {
-    const users = await this.prisma.user.findMany({
-      orderBy: { id: 'asc' },
-      select: { id: true, name: true, email: true },
-    });
-
+  loginForm() {
     return {
       title: 'Вход',
-      users,
-      hasUsers: users.length > 0,
+      apiBasePath: process.env.ST_API_BASE_PATH ?? '/auth',
       year: new Date().getFullYear(),
     };
   }
 
-  @Post('login')
+  @Post('logout')
   @Redirect('/')
-  async login(@Body('userId') userId: string) {
-    const id = Number(userId);
-    const user =
-      Number.isInteger(id) && id > 0
-        ? await this.prisma.user.findUnique({ where: { id } })
-        : null;
-
-    if (!user) {
-      return { url: '/login' };
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const session = await Session.getSession(req, res, { sessionRequired: false });
+    if (session) {
+      await session.revokeSession();
     }
 
-    return { url: `/?userId=${user.id}` };
+    return { url: '/' };
   }
 }

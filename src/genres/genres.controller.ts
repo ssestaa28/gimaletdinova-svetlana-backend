@@ -1,4 +1,4 @@
-import {
+﻿import {
   Body,
   Controller,
   Delete,
@@ -10,6 +10,8 @@ import {
   Redirect,
   Render,
 } from '@nestjs/common';
+import { PublicAccess } from '../auth/public-access.decorator';
+import { Roles } from '../auth/roles.decorator';
 import { CreateGenreDto } from './dto/create-genre.dto';
 import { GenresService } from './genres.service';
 import { UpdateGenreDto } from './dto/update-genre.dto';
@@ -18,6 +20,7 @@ import { UpdateGenreDto } from './dto/update-genre.dto';
 export class GenresController {
   constructor(private readonly genresService: GenresService) {}
 
+  @PublicAccess()
   @Get()
   @Render('genres/index')
   async findAll() {
@@ -30,6 +33,7 @@ export class GenresController {
   }
 
   @Get('add')
+  @Roles('admin')
   @Render('genres/add')
   addForm() {
     return {
@@ -39,6 +43,7 @@ export class GenresController {
   }
 
   @Get(':id/edit')
+  @Roles('admin')
   @Render('genres/edit')
   async editForm(@Param('id', ParseIntPipe) id: number) {
     const genre = await this.genresService.findOneOrThrow(id);
@@ -49,6 +54,7 @@ export class GenresController {
     };
   }
 
+  @PublicAccess()
   @Get(':id')
   @Render('genres/show')
   async findOne(@Param('id', ParseIntPipe) id: number) {
@@ -61,6 +67,7 @@ export class GenresController {
   }
 
   @Post()
+  @Roles('admin')
   @Redirect('/genres')
   async create(@Body() createGenreDto: CreateGenreDto) {
     const created = await this.genresService.create(createGenreDto);
@@ -68,6 +75,7 @@ export class GenresController {
   }
 
   @Post(':id/edit')
+  @Roles('admin')
   @Redirect('/genres')
   async updateForm(
     @Param('id', ParseIntPipe) id: number,
@@ -78,6 +86,7 @@ export class GenresController {
   }
 
   @Post(':id/delete')
+  @Roles('admin')
   @Redirect('/genres')
   removeForm(@Param('id', ParseIntPipe) id: number) {
     return this.genresService.remove(id);
@@ -96,3 +105,5 @@ export class GenresController {
     return this.genresService.remove(id);
   }
 }
+
+

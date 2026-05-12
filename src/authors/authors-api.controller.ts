@@ -10,10 +10,13 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import { PublicAccess } from '../auth/public-access.decorator';
+import { Roles } from '../auth/roles.decorator';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -21,6 +24,7 @@ import {
   ApiParam,
   ApiQuery,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import {
@@ -40,6 +44,7 @@ import { UpdateAuthorDto } from './dto/update-author.dto';
 export class AuthorsApiController {
   constructor(private readonly authorsService: AuthorsService) {}
 
+  @PublicAccess()
   @Get()
   @ApiOperation({ summary: 'Get paginated authors list' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -63,6 +68,7 @@ export class AuthorsApiController {
     return result.items;
   }
 
+  @PublicAccess()
   @Get(':id')
   @ApiOperation({ summary: 'Get one author by id' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -73,6 +79,7 @@ export class AuthorsApiController {
     return this.authorsService.findOneOrThrow(params.id);
   }
 
+  @PublicAccess()
   @Get(':id/books')
   @ApiOperation({ summary: 'Get paginated books for author' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -104,6 +111,7 @@ export class AuthorsApiController {
     return result.items;
   }
 
+  @PublicAccess()
   @Get(':id/books/:bookId')
   @ApiOperation({ summary: 'Get one book from author' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -116,6 +124,8 @@ export class AuthorsApiController {
     return this.authorsService.findBookOrThrow(params.id, params.bookId);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Post()
   @ApiOperation({ summary: 'Create author' })
   @ApiBody({ type: CreateAuthorDto })
@@ -126,6 +136,8 @@ export class AuthorsApiController {
     return this.authorsService.create(createAuthorDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Patch(':id')
   @ApiOperation({ summary: 'Update author' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -138,6 +150,9 @@ export class AuthorsApiController {
     return this.authorsService.update(params.id, updateAuthorDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @Roles('admin')
   @Delete(':id')
   @ApiOperation({ summary: 'Delete author' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -148,3 +163,6 @@ export class AuthorsApiController {
     return this.authorsService.remove(params.id);
   }
 }
+
+
+

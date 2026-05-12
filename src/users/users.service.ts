@@ -126,8 +126,10 @@ export class UsersService {
   }
 
   remove(id: number) {
-    return this.prisma.user
-      .delete({ where: { id } })
+    return this.prisma.$transaction(async (tx) => {
+      await tx.review.deleteMany({ where: { userId: id } });
+      return tx.user.delete({ where: { id } });
+    })
       .catch((error: unknown) => throwPrismaHttpException(error, 'User'));
   }
 }

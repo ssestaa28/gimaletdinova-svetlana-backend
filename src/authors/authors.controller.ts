@@ -1,4 +1,4 @@
-import {
+﻿import {
   Body,
   Controller,
   Delete,
@@ -10,6 +10,8 @@ import {
   Redirect,
   Render,
 } from '@nestjs/common';
+import { PublicAccess } from '../auth/public-access.decorator';
+import { Roles } from '../auth/roles.decorator';
 import { CreateAuthorDto } from './dto/create-author.dto';
 import { AuthorsService } from './authors.service';
 import { UpdateAuthorDto } from './dto/update-author.dto';
@@ -18,6 +20,7 @@ import { UpdateAuthorDto } from './dto/update-author.dto';
 export class AuthorsController {
   constructor(private readonly authorsService: AuthorsService) {}
 
+  @PublicAccess()
   @Get()
   @Render('authors/index')
   async findAll() {
@@ -30,6 +33,7 @@ export class AuthorsController {
   }
 
   @Get('add')
+  @Roles('admin')
   @Render('authors/add')
   addForm() {
     return {
@@ -39,6 +43,7 @@ export class AuthorsController {
   }
 
   @Get(':id/edit')
+  @Roles('admin')
   @Render('authors/edit')
   async editForm(@Param('id', ParseIntPipe) id: number) {
     const author = await this.authorsService.findOneOrThrow(id);
@@ -50,6 +55,7 @@ export class AuthorsController {
     };
   }
 
+  @PublicAccess()
   @Get(':id')
   @Render('authors/show')
   async findOne(@Param('id', ParseIntPipe) id: number) {
@@ -62,6 +68,7 @@ export class AuthorsController {
   }
 
   @Post()
+  @Roles('admin')
   @Redirect('/authors')
   async create(@Body() createAuthorDto: CreateAuthorDto) {
     const created = await this.authorsService.create(createAuthorDto);
@@ -69,6 +76,7 @@ export class AuthorsController {
   }
 
   @Post(':id/edit')
+  @Roles('admin')
   @Redirect('/authors')
   async updateForm(
     @Param('id', ParseIntPipe) id: number,
@@ -79,6 +87,7 @@ export class AuthorsController {
   }
 
   @Post(':id/delete')
+  @Roles('admin')
   @Redirect('/authors')
   removeForm(@Param('id', ParseIntPipe) id: number) {
     return this.authorsService.remove(id);
@@ -97,3 +106,5 @@ export class AuthorsController {
     return this.authorsService.remove(id);
   }
 }
+
+

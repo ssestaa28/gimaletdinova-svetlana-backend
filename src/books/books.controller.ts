@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   Body,
   Controller,
@@ -16,6 +16,8 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
+import { PublicAccess } from '../auth/public-access.decorator';
+import { Roles } from '../auth/roles.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { BooksService } from './books.service';
 import { CreateBookDto } from './dto/create-book.dto';
@@ -26,11 +28,13 @@ import { Observable } from 'rxjs';
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}
 
+  @PublicAccess()
   @Sse('events')
   sseEvents(): Observable<MessageEvent> {
     return this.booksService.streamEvents();
   }
 
+  @PublicAccess()
   @Get()
   @Render('books/index')
   async findAll() {
@@ -43,6 +47,7 @@ export class BooksController {
   }
 
   @Get('add')
+  @Roles('admin')
   @Render('books/add')
   async addForm() {
     const [authors, genres] = await this.booksService.getFormData();
@@ -56,6 +61,7 @@ export class BooksController {
     };
   }
 
+  @PublicAccess()
   @Get(':id')
   @Render('books/show')
   async findOne(@Param('id', ParseIntPipe) id: number) {
@@ -68,6 +74,7 @@ export class BooksController {
   }
 
   @Get(':id/edit')
+  @Roles('admin')
   @Render('books/edit')
   async editForm(@Param('id', ParseIntPipe) id: number) {
     const formData = await this.booksService.getEditFormDataOrThrow(id);
@@ -82,6 +89,7 @@ export class BooksController {
   }
 
   @Post()
+  @Roles('admin')
   @Redirect('/books')
   async create(@Body() createBookDto: CreateBookDto) {
     const created = await this.booksService.create(createBookDto);
@@ -90,6 +98,7 @@ export class BooksController {
   }
 
   @Post(':id/edit')
+  @Roles('admin')
   @Redirect('/books')
   async update(
     @Param('id', ParseIntPipe) id: number,
@@ -101,12 +110,14 @@ export class BooksController {
   }
 
   @Post(':id/delete')
+  @Roles('admin')
   @Redirect('/books')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.booksService.remove(id);
   }
 
   @Post(':id/cover')
+  @Roles('admin')
   @UseInterceptors(FileInterceptor('file'))
   @Redirect('/books')
   async uploadCover(
@@ -140,3 +151,5 @@ export class BooksController {
     return this.booksService.remove(id);
   }
 }
+
+

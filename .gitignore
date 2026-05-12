@@ -47,6 +47,15 @@ lerna-debug.log*
 .tmp
 tmp_*.out
 tmp_*.err
+auth_test*.out.log
+auth_test*.err.log
+dbg_auth*.out.log
+dbg_auth*.err.log
+server_tmp*.out.log
+server_tmp*.err.log
+request*.err.log
+server*.out.log
+server*.err.log
 
 # Runtime data
 pids

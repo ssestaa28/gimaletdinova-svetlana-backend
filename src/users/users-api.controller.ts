@@ -10,10 +10,13 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import { PublicAccess } from '../auth/public-access.decorator';
+import { Roles } from '../auth/roles.decorator';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -21,6 +24,7 @@ import {
   ApiParam,
   ApiQuery,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import {
@@ -40,6 +44,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 export class UsersApiController {
   constructor(private readonly usersService: UsersService) {}
 
+  @PublicAccess()
   @Get()
   @ApiOperation({ summary: 'Get paginated users list' })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
@@ -63,6 +68,7 @@ export class UsersApiController {
     return result.items;
   }
 
+  @PublicAccess()
   @Get(':id')
   @ApiOperation({ summary: 'Get one user by id' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -73,6 +79,7 @@ export class UsersApiController {
     return this.usersService.findOneOrThrow(params.id);
   }
 
+  @PublicAccess()
   @Get(':id/reviews')
   @ApiOperation({ summary: 'Get paginated reviews for user' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -104,6 +111,7 @@ export class UsersApiController {
     return result.items;
   }
 
+  @PublicAccess()
   @Get(':id/reviews/:reviewId')
   @ApiOperation({ summary: 'Get one review from user' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -116,6 +124,9 @@ export class UsersApiController {
     return this.usersService.findReviewOrThrow(params.id, params.reviewId);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @Roles('admin')
   @Post()
   @ApiOperation({ summary: 'Create user' })
   @ApiBody({ type: CreateUserDto })
@@ -126,6 +137,9 @@ export class UsersApiController {
     return this.usersService.create(createUserDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @Roles('admin')
   @Patch(':id')
   @ApiOperation({ summary: 'Update user' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -138,6 +152,9 @@ export class UsersApiController {
     return this.usersService.update(params.id, updateUserDto);
   }
 
+  @ApiCookieAuth('sAccessToken')
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @Roles('admin')
   @Delete(':id')
   @ApiOperation({ summary: 'Delete user' })
   @ApiParam({ name: 'id', type: Number, example: 1 })
@@ -148,3 +165,6 @@ export class UsersApiController {
     return this.usersService.remove(params.id);
   }
 }
+
+
+

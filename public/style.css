@@ -483,6 +483,44 @@ h3 {
   border-radius: 10px;
 }
 
+.session-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 4px;
+}
+
+.session-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #1a5fb4;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.session-profile-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.session-role {
+  font-size: 0.8rem;
+  color: #355322;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.session-logout-form {
+  display: inline;
+  margin: 0;
+}
+
 .session-text {
   color: #1f2b12;
   font-weight: 500;
