@@ -34,7 +34,7 @@ export class AuthContextMiddleware implements NestMiddleware {
     res.locals.userId = authUser.localUserId;
     res.locals.userName = authUser.localUserName;
     res.locals.userRole = authUser.role;
+    res.locals.isAdmin = authUser.role === 'admin';
     next();
   }
 }
-

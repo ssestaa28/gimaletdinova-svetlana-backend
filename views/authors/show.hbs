@@ -12,10 +12,12 @@
     </ul>
 
     <div class="author-show-actions">
-      <a class="author-show-edit-link" href="/authors/{{author.id}}/edit">Редактировать</a>
-      <form method="post" action="/authors/{{author.id}}/delete">
-        <button class="author-show-delete-btn" type="submit">Удалить</button>
-      </form>
+      {{#if isAdmin}}
+        <a class="author-show-edit-link" href="/authors/{{author.id}}/edit">Редактировать</a>
+        <form method="post" action="/authors/{{author.id}}/delete">
+          <button class="author-show-delete-btn" type="submit">Удалить</button>
+        </form>
+      {{/if}}
       <a class="back-link" href="/authors">Назад к списку</a>
     </div>
   </section>

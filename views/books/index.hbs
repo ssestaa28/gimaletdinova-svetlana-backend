@@ -1,9 +1,11 @@
 ﻿{{> layout_start}}
   <section class="entity-page books-page">
     <h1>Книги</h1>
-    <p class="entity-actions">
-      <a class="entity-add-link" href="/books/add">Добавить книгу</a>
-    </p>
+    {{#if isAdmin}}
+      <p class="entity-actions">
+        <a class="entity-add-link" href="/books/add">Добавить книгу</a>
+      </p>
+    {{/if}}
 
     <section id="books-live" class="books-live" aria-live="polite">
       <h2>Обновления в реальном времени</h2>

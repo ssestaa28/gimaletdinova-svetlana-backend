@@ -1,9 +1,11 @@
 ﻿{{> layout_start}}
   <section class="entity-page">
     <h1>Авторы</h1>
-    <p class="entity-actions">
-      <a class="entity-add-link" href="/authors/add">Добавить автора</a>
-    </p>
+    {{#if isAdmin}}
+      <p class="entity-actions">
+        <a class="entity-add-link" href="/authors/add">Добавить автора</a>
+      </p>
+    {{/if}}
     <ul class="entity-list">
       {{#each authors}}
         <li class="entity-list-item"><a href="/authors/{{id}}">{{name}}</a></li>

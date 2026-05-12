@@ -2,9 +2,11 @@
   <section class="users-page">
     <h1>Пользователи</h1>
 
-    <p class="users-actions">
-      <a class="users-add-link" href="/users/add">Добавить пользователя</a>
-    </p>
+    {{#if isAdmin}}
+      <p class="users-actions">
+        <a class="users-add-link" href="/users/add">Добавить пользователя</a>
+      </p>
+    {{/if}}
 
     <ul class="users-list">
       {{#each users}}

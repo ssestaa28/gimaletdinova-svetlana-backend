@@ -1,9 +1,11 @@
 ﻿{{> layout_start}}
   <section class="reviews-page">
     <h1>Отзывы</h1>
-    <p class="entity-actions">
-      <a class="entity-add-link" href="/reviews/add">Добавить отзыв</a>
-    </p>
+    {{#if isAdmin}}
+      <p class="entity-actions">
+        <a class="entity-add-link" href="/reviews/add">Добавить отзыв</a>
+      </p>
+    {{/if}}
 
     <ul class="reviews-list">
       {{#each reviews}}

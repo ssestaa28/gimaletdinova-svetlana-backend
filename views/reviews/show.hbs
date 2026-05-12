@@ -12,10 +12,12 @@
     <p><strong>Комментарий:</strong> {{review.comment}}</p>
 
     <div class="review-show-actions">
-      <a class="review-show-edit" href="/reviews/{{review.id}}/edit">Редактировать</a>
-      <form method="post" action="/reviews/{{review.id}}/delete">
-        <button class="review-show-delete" type="submit">Удалить</button>
-      </form>
+      {{#if isAdmin}}
+        <a class="review-show-edit" href="/reviews/{{review.id}}/edit">Редактировать</a>
+        <form method="post" action="/reviews/{{review.id}}/delete">
+          <button class="review-show-delete" type="submit">Удалить</button>
+        </form>
+      {{/if}}
       <a class="back-link" href="/reviews">Назад к списку</a>
     </div>
   </section>

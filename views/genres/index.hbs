@@ -1,9 +1,11 @@
 ﻿{{> layout_start}}
   <section class="entity-page">
     <h1>Жанры</h1>
-    <p class="entity-actions">
-      <a class="entity-add-link" href="/genres/add">Добавить жанр</a>
-    </p>
+    {{#if isAdmin}}
+      <p class="entity-actions">
+        <a class="entity-add-link" href="/genres/add">Добавить жанр</a>
+      </p>
+    {{/if}}
     <ul class="entity-list">
       {{#each genres}}
         <li class="entity-list-item"><a href="/genres/{{id}}">{{name}}</a></li>

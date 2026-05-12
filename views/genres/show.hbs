@@ -10,10 +10,12 @@
     </ul>
 
     <div class="genre-show-actions">
-      <a class="genre-show-edit-link" href="/genres/{{genre.id}}/edit">Редактировать</a>
-      <form method="post" action="/genres/{{genre.id}}/delete">
-        <button class="genre-show-delete-btn" type="submit">Удалить</button>
-      </form>
+      {{#if isAdmin}}
+        <a class="genre-show-edit-link" href="/genres/{{genre.id}}/edit">Редактировать</a>
+        <form method="post" action="/genres/{{genre.id}}/delete">
+          <button class="genre-show-delete-btn" type="submit">Удалить</button>
+        </form>
+      {{/if}}
       <a class="back-link" href="/genres">Назад к списку</a>
     </div>
   </section>

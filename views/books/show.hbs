@@ -1,4 +1,4 @@
-{{> layout_start}}
+﻿{{> layout_start}}
   <section class="book-show-page">
     <h1>{{book.title}}</h1>
     <p><strong>Автор:</strong> {{book.author.name}}</p>
@@ -18,30 +18,32 @@
       </div>
     {{/if}}
 
-    <form class="book-cover-form" method="post" action="/books/{{book.id}}/cover" enctype="multipart/form-data">
-      <p class="book-cover-field">
-        <label for="book-cover-file">Загрузить обложку (jpg/png/webp, до 5 MB)</label>
-        <input
-          id="book-cover-file"
-          class="book-cover-file-input"
-          type="file"
-          name="file"
-          accept="image/jpeg,image/png,image/webp"
-          required
-          onchange="document.getElementById('book-cover-file-name').textContent = this.files && this.files[0] ? this.files[0].name : 'Файл не выбран'"
-        />
-        <label class="book-cover-file-button" for="book-cover-file">Выбрать файл</label>
-        <span id="book-cover-file-name" class="book-cover-file-name">Файл не выбран</span>
-      </p>
-      <button class="book-cover-submit" type="submit">Загрузить файл</button>
-    </form>
-
-    <div class="book-show-actions">
-      <a class="book-show-edit-link" href="/books/{{book.id}}/edit">Редактировать</a>
-      <form method="post" action="/books/{{book.id}}/delete">
-        <button class="book-show-delete-btn" type="submit">Удалить</button>
+    {{#if isAdmin}}
+      <form class="book-cover-form" method="post" action="/books/{{book.id}}/cover" enctype="multipart/form-data">
+        <p class="book-cover-field">
+          <label for="book-cover-file">Загрузить обложку (jpg/png/webp, до 5 MB)</label>
+          <input
+            id="book-cover-file"
+            class="book-cover-file-input"
+            type="file"
+            name="file"
+            accept="image/jpeg,image/png,image/webp"
+            required
+            onchange="document.getElementById('book-cover-file-name').textContent = this.files && this.files[0] ? this.files[0].name : 'Файл не выбран'"
+          />
+          <label class="book-cover-file-button" for="book-cover-file">Выбрать файл</label>
+          <span id="book-cover-file-name" class="book-cover-file-name">Файл не выбран</span>
+        </p>
+        <button class="book-cover-submit" type="submit">Загрузить файл</button>
       </form>
-    </div>
+
+      <div class="book-show-actions">
+        <a class="book-show-edit-link" href="/books/{{book.id}}/edit">Редактировать</a>
+        <form method="post" action="/books/{{book.id}}/delete">
+          <button class="book-show-delete-btn" type="submit">Удалить</button>
+        </form>
+      </div>
+    {{/if}}
 
     <p class="book-show-back-wrap"><a class="back-link" href="/books">Назад к списку</a></p>
   </section>
