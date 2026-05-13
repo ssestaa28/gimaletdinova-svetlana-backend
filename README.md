@@ -82,3 +82,7 @@ Deploy:
 - SSR pages: https://m3313-gimaletdinovasvetlana-backend.onrender.com/books
 - REST list (with ETag/Cache-Control): https://m3313-gimaletdinovasvetlana-backend.onrender.com/api/books
 - Upload book cover endpoint: https://m3313-gimaletdinovasvetlana-backend.onrender.com/api/books/{id}/cover
+
+
+##Exam
+![скриншот](image.png)
