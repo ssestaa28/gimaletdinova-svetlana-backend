@@ -328,3 +328,4 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
 }
 
 
+

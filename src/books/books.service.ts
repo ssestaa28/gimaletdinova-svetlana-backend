@@ -33,6 +33,19 @@ type PaginatedBooksResult = {
   items: BookWithRelations[];
   total: number;
 };
+type IdempotentCreateResult = {
+  book: {
+    id: number;
+    title: string;
+    description: string | null;
+    publishYear: number | null;
+    coverUrl: string | null;
+    authorId: number;
+    genreId: number;
+    createdAt: Date;
+  };
+  replayed: boolean;
+};
 
 const BOOKS_CACHE_TTL_MS = 5_000;
 
@@ -208,59 +221,37 @@ export class BooksService {
   }
 
   async createIdempotent(createBookDto: CreateBookDto, idempotencyKey: string) {
-    const keyHash = this.hashValue(idempotencyKey);
-    const requestHash = this.hashValue(this.toStableJson(createBookDto));
-
     const result = await this.prisma.$transaction(async (tx) => {
-      const existing = await tx.idempotencyKey.findUnique({
+      const keyHash = this.hashValue(idempotencyKey);
+      const bodyHash = this.hashValue(this.toStableJson(createBookDto));
+      const existingKey = await tx.idempotencyKey.findUnique({
         where: { keyHash },
       });
 
-      if (existing) {
-        if (existing.requestHash !== requestHash) {
-          throw new ConflictException(
-            'Idempotency-Key was already used with a different request body',
-          );
-        }
-
-        const existingBook = await tx.book.findUnique({
-          where: { id: existing.resourceId },
-        });
-        if (!existingBook) {
-          throw new NotFoundException('Book for Idempotency-Key not found');
-        }
-
-        return { book: existingBook, isReplay: true as const };
+      if (existingKey) {
+        return this.resolveReplay(tx, existingKey.resourceId, existingKey.requestHash, bodyHash);
       }
 
-      const createdBook = await tx.book
-        .create({
-          data: {
-            title: createBookDto.title,
-            description: createBookDto.description?.trim() || null,
-            publishYear: createBookDto.publishYear ?? null,
-            authorId: createBookDto.authorId,
-            genreId: createBookDto.genreId,
-          },
-        })
+      const book = await tx.book
+        .create({ data: this.toCreateBookData(createBookDto) })
         .catch((error: unknown) => throwPrismaHttpException(error, 'Book'));
 
       await tx.idempotencyKey
         .create({
           data: {
             keyHash,
-            requestHash,
-            resourceId: createdBook.id,
+            requestHash: bodyHash,
+            resourceId: book.id,
           },
         })
         .catch((error: unknown) =>
           throwPrismaHttpException(error, 'Idempotency key'),
         );
 
-      return { book: createdBook, isReplay: false as const };
+      return { book, replayed: false };
     });
 
-    if (!result.isReplay) {
+    if (!result.replayed) {
       this.updates$.next({
         action: 'created',
         id: result.book.id,
@@ -396,6 +387,39 @@ export class BooksService {
 
   private hashValue(value: string): string {
     return createHash('sha256').update(value).digest('hex');
+  }
+
+  private toCreateBookData(createBookDto: CreateBookDto) {
+    return {
+      title: createBookDto.title,
+      description: createBookDto.description?.trim() || null,
+      publishYear: createBookDto.publishYear ?? null,
+      authorId: createBookDto.authorId,
+      genreId: createBookDto.genreId,
+    };
+  }
+
+  private async resolveReplay(
+    tx: Prisma.TransactionClient,
+    resourceId: number,
+    savedBodyHash: string,
+    incomingBodyHash: string,
+  ): Promise<IdempotentCreateResult> {
+    if (savedBodyHash !== incomingBodyHash) {
+      throw new ConflictException(
+        'Idempotency-Key was already used with a different request body',
+      );
+    }
+
+    const book = await tx.book.findUnique({
+      where: { id: resourceId },
+    });
+
+    if (!book) {
+      throw new NotFoundException('Book for Idempotency-Key not found');
+    }
+
+    return { book, replayed: true };
   }
 
   private toStableJson(payload: unknown): string {
