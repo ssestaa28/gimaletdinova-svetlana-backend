@@ -1,12 +1,23 @@
 ﻿{{> layout_start}}
-  <h1>Отзывы</h1>
-  <p><a href="/reviews/add">Добавить отзыв</a></p>
-  <ul>
-    {{#each reviews}}
-      <li>
-        <a href="/reviews/{{id}}">#{{id}}</a>
-        {{user.name}} -> {{book.title}} | Оценка: {{rating}}
-      </li>
-    {{/each}}
-  </ul>
+  <section class="reviews-page">
+    <h1>Отзывы</h1>
+    <p class="entity-actions">
+      <a class="entity-add-link" href="/reviews/add">Добавить отзыв</a>
+    </p>
+
+    <ul class="reviews-list">
+      {{#each reviews}}
+        <li class="reviews-item">
+          <div class="reviews-main-line">
+            <a class="reviews-id" href="/reviews/{{id}}">#{{id}}</a>
+            <span>{{user.name}} - {{book.title}}</span>
+          </div>
+          <div class="reviews-rating-line">
+            <span class="reviews-stars" aria-label="Оценка {{ratingOutOfFive}} из 5">{{ratingStars}}</span>
+            <span class="reviews-score">{{ratingOutOfFive}}/5</span>
+          </div>
+        </li>
+      {{/each}}
+    </ul>
+  </section>
 {{> layout_end}}

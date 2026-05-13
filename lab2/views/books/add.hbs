@@ -1,38 +1,39 @@
 ﻿{{> layout_start}}
-  <h1>Добавить книгу</h1>
+  <section class="book-form-page">
+    <h1>Добавить книгу</h1>
 
-  {{#unless hasAuthors}}
-    <p>
-      Нет авторов в базе. Сначала добавьте автора:
-      <a href="/authors/add">/authors/add</a>
-    </p>
-  {{/unless}}
-  {{#unless hasGenres}}
-    <p>
-      Нет жанров в базе. Сначала добавьте жанр:
-      <a href="/genres/add">/genres/add</a>
-    </p>
-  {{/unless}}
+    {{#unless hasAuthors}}
+      <p class="book-form-note">
+        Нет авторов в базе. Сначала добавьте автора:
+        <a href="/authors/add">/authors/add</a>
+      </p>
+    {{/unless}}
+    {{#unless hasGenres}}
+      <p class="book-form-note">
+        Нет жанров в базе. Сначала добавьте жанр:
+        <a href="/genres/add">/genres/add</a>
+      </p>
+    {{/unless}}
 
-  <form method="post" action="/books">
-    <p>
-      <label>Название
-        <input type="text" name="title" required />
-      </label>
-    </p>
-    <p>
-      <label>Описание
-        <textarea name="description" rows="4"></textarea>
-      </label>
-    </p>
-    <p>
-      <label>Год публикации
-        <input type="number" name="publishYear" min="0" />
-      </label>
-    </p>
-    <p>
-      <label>Автор
-        <select name="authorId" required>
+    <form class="book-form" method="post" action="/books">
+      <p class="book-field">
+        <label for="book-title">Название</label>
+        <input id="book-title" type="text" name="title" required />
+      </p>
+
+      <p class="book-field">
+        <label for="book-description">Описание</label>
+        <textarea id="book-description" name="description" rows="4"></textarea>
+      </p>
+
+      <p class="book-field">
+        <label for="book-year">Год публикации</label>
+        <input id="book-year" type="number" name="publishYear" min="0" />
+      </p>
+
+      <p class="book-field book-field-inline">
+        <label for="book-author">Автор</label>
+        <select id="book-author" name="authorId" required>
           {{#if hasAuthors}}
             <option value="" disabled selected>Выберите автора</option>
             {{#each authors}}
@@ -42,11 +43,11 @@
             <option value="" disabled selected>Список авторов пуст</option>
           {{/if}}
         </select>
-      </label>
-    </p>
-    <p>
-      <label>Жанр
-        <select name="genreId" required>
+      </p>
+
+      <p class="book-field book-field-inline">
+        <label for="book-genre">Жанр</label>
+        <select id="book-genre" name="genreId" required>
           {{#if hasGenres}}
             <option value="" disabled selected>Выберите жанр</option>
             {{#each genres}}
@@ -56,10 +57,11 @@
             <option value="" disabled selected>Список жанров пуст</option>
           {{/if}}
         </select>
-      </label>
-    </p>
-    <button type="submit">Сохранить</button>
-  </form>
+      </p>
 
-  <p><a href="/books">Назад к списку</a></p>
+      <button class="book-submit" type="submit">Сохранить</button>
+    </form>
+
+    <p class="book-back"><a class="back-link" href="/books">Назад к списку</a></p>
+  </section>
 {{> layout_end}}

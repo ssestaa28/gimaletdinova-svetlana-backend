@@ -1,4 +1,156 @@
 ﻿{{> layout_start}}
-  <h1>{{message}}</h1>
-  <p><a href="/books">Перейти к каталогу книг</a></p>
+  <section class="home-status">
+    <h1 class="home-status-title">{{message}}</h1>
+    <p class="home-status-actions">
+      <a class="home-status-link" href="/books">Перейти к каталогу книг</a>
+    </p>
+  </section>
+
+  <div class="layout">
+    <main id="main" class="main-content">
+      <section id="intro" class="intro">
+        <h2>Читай онлайн, делись отзывами, находи новое</h2>
+        <p>
+          Здесь собраны книги разных жанров, рейтинги и рекомендации от читателей.
+        </p>
+      </section>
+
+      <section id="catalog" class="catalog" aria-label="Каталог книг">
+        <h2>Каталог</h2>
+
+        <div class="catalog-grid">
+          <article class="book-card">
+            <h3>Преступление и наказание</h3>
+            <p><strong>Автор:</strong> Ф. М. Достоевский</p>
+            <p>Классический роман о моральных терзаниях и поиске смысла жизни.</p>
+          </article>
+
+          <article class="book-card">
+            <h3>Мастер и Маргарита</h3>
+            <p><strong>Автор:</strong> М. А. Булгаков</p>
+            <p>Мистический роман о добре, зле и вечной любви.</p>
+          </article>
+        </div>
+
+        <section class="catalog-lists">
+          <div class="genres">
+            <h3>Подборки по настроению</h3>
+            <ul>
+              <li>Хочу задуматься - философские романы</li>
+              <li>Хочу погрустить - драматические истории</li>
+              <li>Хочу приключений - путешествия и войны</li>
+              <li>Хочу чего-то легкого - юмористическая проза</li>
+            </ul>
+          </div>
+
+          <div class="top-rating">
+            <h3>Топ-3 классики (рейтинг читателей)</h3>
+            <ol>
+              <li>Война и мир - Л. Н. Толстой</li>
+              <li>Преступление и наказание - Ф. М. Достоевский</li>
+              <li>Мастер и Маргарита - М. А. Булгаков</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="books-table-section">
+          <h3>Популярные книги по годам</h3>
+          <table class="books-table">
+            <thead>
+              <tr>
+                <th>Книга</th>
+                <th>Автор</th>
+                <th>Год</th>
+                <th>Жанр</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Война и мир</td>
+                <td>Л. Н. Толстой</td>
+                <td>1869</td>
+                <td>Классика</td>
+              </tr>
+              <tr>
+                <td>Преступление и наказание</td>
+                <td>Ф. М. Достоевский</td>
+                <td>1866</td>
+                <td>Классика</td>
+              </tr>
+              <tr>
+                <td>Мастер и Маргарита</td>
+                <td>М. А. Булгаков</td>
+                <td>1967</td>
+                <td>Роман</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+
+      <section id="about" class="about">
+        <h2>О нас</h2>
+
+        <p>
+          Наша онлайн-библиотека создана <strong>энтузиастами чтения</strong>,
+          чтобы <em>каждый</em> мог найти любимые книги.
+        </p>
+
+        <blockquote>
+          «Чтение - вот лучшее учение. Следить за мыслями великого человека -
+          самая занимательная наука.»
+          <cite> - А. С. Пушкин</cite>
+        </blockquote>
+
+        <p>
+          Мы верим, что книги не устаревают. Раньше говорили, что
+          <del>бумажная книга исчезнет</del>, но сегодня можно сказать:
+          <ins>книга обрела новую жизнь онлайн</ins>.
+        </p>
+
+        <h3>Пример кода (как хранить книгу в базе):</h3>
+        <pre><code>CREATE TABLE Books (
+    Id INT PRIMARY KEY,
+    Title NVARCHAR(255),
+    Author NVARCHAR(255),
+    Year INT
+);</code></pre>
+      </section>
+    </main>
+
+    <aside class="sidebar" aria-label="Боковая панель">
+      <h2>Боковая панель</h2>
+
+      <section class="sidebar-section">
+        <h3>Фильтр по жанрам</h3>
+        <ul>
+          <li><a href="/genres">Классика</a></li>
+          <li><a href="/genres">Фантастика</a></li>
+          <li><a href="/genres">Детективы</a></li>
+          <li><a href="/genres">Философия</a></li>
+        </ul>
+      </section>
+
+      <section class="sidebar-section">
+        <h3>Книга дня</h3>
+        <figure>
+          <img
+            src="/images/book-of-the-day.jpg"
+            alt="Обложка книги «Три товарища» Э. М. Ремарка"
+          />
+          <figcaption>«Три товарища» - роман о дружбе, любви и надежде.</figcaption>
+        </figure>
+      </section>
+
+      <section class="sidebar-section sidebar-subscribe">
+        <h3>Подписка на новости</h3>
+        <form>
+          <label for="sub-email">Email:</label><br />
+          <input type="email" id="sub-email" name="sub-email" /><br /><br />
+          <button type="submit">Подписаться</button>
+        </form>
+      </section>
+    </aside>
+  </div>
 {{> layout_end}}
+

@@ -1,9 +1,14 @@
 ﻿<div class="session">
   {{#if isAuth}}
-    Вы вошли как {{userName}}
-    <a href="/">Выйти</a>
+    <span class="session-text">Вы вошли как</span>
+    <strong class="session-user">{{userName}}</strong>
+    {{#if userId}}
+      <a class="session-link" href="/users/{{userId}}">Профиль</a>
+    {{/if}}
+    <a class="session-link session-link-muted" href="/">Выйти</a>
   {{else}}
-    Вы не авторизованы
-    <a href="/?auth=1">Войти</a>
+    <span class="session-text">Вы не авторизованы</span>
+    <a class="session-link" href="/login">Войти</a>
+    <a class="session-link session-link-outline" href="/users/add">Регистрация</a>
   {{/if}}
 </div>

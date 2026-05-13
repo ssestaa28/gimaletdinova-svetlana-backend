@@ -10,7 +10,6 @@ import {
   Redirect,
   Render,
 } from '@nestjs/common';
-import { ensureFound } from '../common/ensure-found';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -42,7 +41,7 @@ export class UsersController {
   @Get(':id')
   @Render('users/show')
   async findOne(@Param('id', ParseIntPipe) id: number) {
-    const user = ensureFound(await this.usersService.findOne(id), 'User');
+    const user = await this.usersService.findOneOrThrow(id);
     return {
       title: `User #${user.id}`,
       user,
@@ -53,7 +52,7 @@ export class UsersController {
   @Get(':id/edit')
   @Render('users/edit')
   async editForm(@Param('id', ParseIntPipe) id: number) {
-    const user = ensureFound(await this.usersService.findOne(id), 'User');
+    const user = await this.usersService.findOneOrThrow(id);
     return {
       title: `Edit User #${user.id}`,
       user,

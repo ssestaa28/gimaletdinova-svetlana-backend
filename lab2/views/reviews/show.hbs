@@ -1,13 +1,23 @@
 ﻿{{> layout_start}}
-  <h1>Отзыв #{{review.id}}</h1>
-  <p><strong>Пользователь:</strong> {{review.user.name}}</p>
-  <p><strong>Книга:</strong> {{review.book.title}}</p>
-  <p><strong>Оценка:</strong> {{review.rating}}</p>
-  <p><strong>Комментарий:</strong> {{review.comment}}</p>
+  <section class="review-show-page">
+    <h1>Отзыв #{{review.id}}</h1>
 
-  <p><a href="/reviews/{{review.id}}/edit">Редактировать</a></p>
-  <form method="post" action="/reviews/{{review.id}}/delete">
-    <button type="submit">Удалить</button>
-  </form>
-  <p><a href="/reviews">Назад к списку</a></p>
+    <p><strong>Пользователь:</strong> {{review.user.name}}</p>
+    <p><strong>Книга:</strong> {{review.book.title}}</p>
+    <p class="review-show-rating">
+      <strong>Оценка:</strong>
+      <span class="reviews-stars" aria-label="Оценка {{review.ratingOutOfFive}} из 5">{{review.ratingStars}}</span>
+      <span class="reviews-score">{{review.ratingOutOfFive}}/5</span>
+    </p>
+    <p><strong>Комментарий:</strong> {{review.comment}}</p>
+
+    <div class="review-show-actions">
+      <a class="review-show-edit" href="/reviews/{{review.id}}/edit">Редактировать</a>
+      <form method="post" action="/reviews/{{review.id}}/delete">
+        <button class="review-show-delete" type="submit">Удалить</button>
+      </form>
+      <a class="back-link" href="/reviews">Назад к списку</a>
+    </div>
+  </section>
 {{> layout_end}}
+

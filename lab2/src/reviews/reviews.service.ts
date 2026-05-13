@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { throwPrismaHttpException } from '../common/prisma-http-exception';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { UpdateReviewDto } from './dto/update-review.dto';
@@ -8,14 +9,16 @@ export class ReviewsService {
   constructor(private readonly prisma: PrismaService) {}
 
   create(createReviewDto: CreateReviewDto) {
-    return this.prisma.review.create({
-      data: {
-        rating: createReviewDto.rating,
-        comment: createReviewDto.comment?.trim() || null,
-        userId: createReviewDto.userId,
-        bookId: createReviewDto.bookId,
-      },
-    });
+    return this.prisma.review
+      .create({
+        data: {
+          rating: createReviewDto.rating,
+          comment: createReviewDto.comment?.trim() || null,
+          userId: createReviewDto.userId,
+          bookId: createReviewDto.bookId,
+        },
+      })
+      .catch((error: unknown) => throwPrismaHttpException(error, 'Review'));
   }
 
   findAll() {
@@ -28,6 +31,24 @@ export class ReviewsService {
     });
   }
 
+  async findAllPaginated(page: number, limit: number) {
+    const skip = (page - 1) * limit;
+    const [items, total] = await Promise.all([
+      this.prisma.review.findMany({
+        skip,
+        take: limit,
+        include: {
+          user: true,
+          book: true,
+        },
+        orderBy: { id: 'asc' },
+      }),
+      this.prisma.review.count(),
+    ]);
+
+    return { items, total };
+  }
+
   findOne(id: number) {
     return this.prisma.review.findUnique({
       where: { id },
@@ -38,23 +59,36 @@ export class ReviewsService {
     });
   }
 
+  async findOneOrThrow(id: number) {
+    const review = await this.findOne(id);
+    if (!review) {
+      throw new NotFoundException('Review not found');
+    }
+
+    return review;
+  }
+
   update(id: number, updateReviewDto: UpdateReviewDto) {
-    return this.prisma.review.update({
-      where: { id },
-      data: {
-        rating: updateReviewDto.rating,
-        comment:
-          updateReviewDto.comment === undefined
-            ? undefined
-            : updateReviewDto.comment.trim() || null,
-        userId: updateReviewDto.userId,
-        bookId: updateReviewDto.bookId,
-      },
-    });
+    return this.prisma.review
+      .update({
+        where: { id },
+        data: {
+          rating: updateReviewDto.rating,
+          comment:
+            updateReviewDto.comment === undefined
+              ? undefined
+              : updateReviewDto.comment.trim() || null,
+          userId: updateReviewDto.userId,
+          bookId: updateReviewDto.bookId,
+        },
+      })
+      .catch((error: unknown) => throwPrismaHttpException(error, 'Review'));
   }
 
   remove(id: number) {
-    return this.prisma.review.delete({ where: { id } });
+    return this.prisma.review
+      .delete({ where: { id } })
+      .catch((error: unknown) => throwPrismaHttpException(error, 'Review'));
   }
 
   getFormData() {
@@ -85,5 +119,14 @@ export class ReviewsService {
         selected: book.id === review.bookId,
       })),
     };
+  }
+
+  async getEditFormDataOrThrow(id: number) {
+    const formData = await this.getEditFormData(id);
+    if (!formData) {
+      throw new NotFoundException('Review not found');
+    }
+
+    return formData;
   }
 }

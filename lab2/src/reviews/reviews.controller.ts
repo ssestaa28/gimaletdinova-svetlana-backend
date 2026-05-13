@@ -1,4 +1,4 @@
-import {
+﻿import {
   Body,
   Controller,
   Delete,
@@ -10,10 +10,15 @@ import {
   Redirect,
   Render,
 } from '@nestjs/common';
-import { ensureFound } from '../common/ensure-found';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { ReviewsService } from './reviews.service';
 import { UpdateReviewDto } from './dto/update-review.dto';
+
+type ReviewViewModel = {
+  rating: number;
+  ratingStars: string;
+  ratingOutOfFive: number;
+};
 
 @Controller('reviews')
 export class ReviewsController {
@@ -25,7 +30,7 @@ export class ReviewsController {
     const reviews = await this.reviewsService.findAll();
     return {
       title: 'Reviews',
-      reviews,
+      reviews: reviews.map((review) => this.withRatingMeta(review)),
       year: new Date().getFullYear(),
     };
   }
@@ -38,6 +43,7 @@ export class ReviewsController {
       title: 'Add Review',
       users,
       books,
+      ratingOptions: this.buildRatingOptions(),
       year: new Date().getFullYear(),
     };
   }
@@ -45,16 +51,14 @@ export class ReviewsController {
   @Get(':id/edit')
   @Render('reviews/edit')
   async editForm(@Param('id', ParseIntPipe) id: number) {
-    const formData = ensureFound(
-      await this.reviewsService.getEditFormData(id),
-      'Review',
-    );
+    const formData = await this.reviewsService.getEditFormDataOrThrow(id);
 
     return {
       title: `Edit Review #${formData.review.id}`,
-      review: formData.review,
+      review: this.withRatingMeta(formData.review),
       users: formData.users,
       books: formData.books,
+      ratingOptions: this.buildRatingOptions(formData.review.rating),
       year: new Date().getFullYear(),
     };
   }
@@ -62,10 +66,10 @@ export class ReviewsController {
   @Get(':id')
   @Render('reviews/show')
   async findOne(@Param('id', ParseIntPipe) id: number) {
-    const review = ensureFound(await this.reviewsService.findOne(id), 'Review');
+    const review = await this.reviewsService.findOneOrThrow(id);
     return {
       title: `Review #${review.id}`,
-      review,
+      review: this.withRatingMeta(review),
       year: new Date().getFullYear(),
     };
   }
@@ -104,5 +108,27 @@ export class ReviewsController {
   @Delete(':id')
   removeApi(@Param('id', ParseIntPipe) id: number) {
     return this.reviewsService.remove(id);
+  }
+
+  private buildRatingOptions(currentRating?: number) {
+    return [5, 4, 3, 2, 1].map((value) => ({
+      value,
+      label: this.buildStars(value),
+      checked: currentRating === value,
+    }));
+  }
+
+  private withRatingMeta<T extends { rating: number }>(review: T): T & ReviewViewModel {
+    const ratingOutOfFive = Math.max(1, Math.min(5, Number(review.rating) || 1));
+
+    return {
+      ...review,
+      ratingStars: this.buildStars(ratingOutOfFive),
+      ratingOutOfFive,
+    };
+  }
+
+  private buildStars(rating: number): string {
+    return `${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}`;
   }
 }

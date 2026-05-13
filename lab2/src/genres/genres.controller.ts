@@ -10,7 +10,6 @@ import {
   Redirect,
   Render,
 } from '@nestjs/common';
-import { ensureFound } from '../common/ensure-found';
 import { CreateGenreDto } from './dto/create-genre.dto';
 import { GenresService } from './genres.service';
 import { UpdateGenreDto } from './dto/update-genre.dto';
@@ -42,7 +41,7 @@ export class GenresController {
   @Get(':id/edit')
   @Render('genres/edit')
   async editForm(@Param('id', ParseIntPipe) id: number) {
-    const genre = ensureFound(await this.genresService.findOne(id), 'Genre');
+    const genre = await this.genresService.findOneOrThrow(id);
     return {
       title: `Edit Genre #${genre.id}`,
       genre,
@@ -53,7 +52,7 @@ export class GenresController {
   @Get(':id')
   @Render('genres/show')
   async findOne(@Param('id', ParseIntPipe) id: number) {
-    const genre = ensureFound(await this.genresService.findOne(id), 'Genre');
+    const genre = await this.genresService.findOneOrThrow(id);
     return {
       title: `Genre #${genre.id}`,
       genre,

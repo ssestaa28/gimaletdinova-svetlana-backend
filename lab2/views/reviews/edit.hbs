@@ -1,35 +1,51 @@
 ﻿{{> layout_start}}
-  <h1>Редактировать отзыв</h1>
-  <form method="post" action="/reviews/{{review.id}}/edit">
-    <p>
-      <label>Пользователь
-        <select name="userId" required>
+  <section class="review-form-page">
+    <h1>Редактировать отзыв</h1>
+
+    <form class="review-form" method="post" action="/reviews/{{review.id}}/edit">
+      <p class="review-field review-field-inline">
+        <label for="review-user">Пользователь</label>
+        <select id="review-user" name="userId" required>
           {{#each users}}
             <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
           {{/each}}
         </select>
-      </label>
-    </p>
-    <p>
-      <label>Книга
-        <select name="bookId" required>
+      </p>
+
+      <p class="review-field review-field-inline">
+        <label for="review-book">Книга</label>
+        <select id="review-book" name="bookId" required>
           {{#each books}}
             <option value="{{id}}" {{#if selected}}selected{{/if}}>{{title}}</option>
           {{/each}}
         </select>
-      </label>
-    </p>
-    <p>
-      <label>Оценка
-        <input type="number" name="rating" min="1" max="10" value="{{review.rating}}" required />
-      </label>
-    </p>
-    <p>
-      <label>Комментарий
-        <textarea name="comment" rows="4">{{review.comment}}</textarea>
-      </label>
-    </p>
-    <button type="submit">Обновить</button>
-  </form>
-  <p><a href="/reviews/{{review.id}}">Назад к отзыву</a></p>
+      </p>
+
+      <fieldset class="rating-fieldset">
+        <legend>Оценка</legend>
+        <div class="star-rating" role="radiogroup" aria-label="Оценка от 1 до 5">
+          {{#each ratingOptions}}
+            <input
+              id="rating-edit-{{value}}"
+              type="radio"
+              name="rating"
+              value="{{value}}"
+              {{#if checked}}checked{{/if}}
+              required
+            />
+            <label for="rating-edit-{{value}}" title="{{value}} из 5">★</label>
+          {{/each}}
+        </div>
+      </fieldset>
+
+      <p class="review-field">
+        <label for="review-comment">Комментарий</label>
+        <textarea id="review-comment" name="comment" rows="4">{{review.comment}}</textarea>
+      </p>
+
+      <button class="review-submit" type="submit">Обновить</button>
+    </form>
+
+    <p class="review-back"><a href="/reviews/{{review.id}}">Назад к отзыву</a></p>
+  </section>
 {{> layout_end}}

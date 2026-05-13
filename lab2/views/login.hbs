@@ -1,0 +1,26 @@
+﻿{{> layout_start}}
+  <section class="login-page">
+    <h1>Вход</h1>
+
+    {{#if hasUsers}}
+      <form class="login-form" method="post" action="/login">
+        <p class="login-field">
+          <label for="login-user-id">Выберите пользователя</label>
+          <select id="login-user-id" name="userId" required>
+            <option value="" disabled selected>Выберите аккаунт</option>
+            {{#each users}}
+              <option value="{{id}}">{{name}} ({{email}})</option>
+            {{/each}}
+          </select>
+        </p>
+        <button class="login-submit" type="submit">Войти</button>
+      </form>
+    {{else}}
+      <p class="login-empty">Пользователи пока не созданы.</p>
+    {{/if}}
+
+    <p class="login-actions">
+      <a class="login-register-link" href="/users/add">Зарегистрироваться</a>
+    </p>
+  </section>
+{{> layout_end}}
