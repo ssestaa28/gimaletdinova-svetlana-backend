@@ -1,4 +1,10 @@
-import { Inject, Injectable, MessageEvent, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Inject,
+  Injectable,
+  MessageEvent,
+  NotFoundException,
+} from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
 import { throwPrismaHttpException } from '../common/prisma-http-exception';
@@ -9,6 +15,7 @@ import { CreateBookDto } from './dto/create-book.dto';
 import { UpdateBookDto } from './dto/update-book.dto';
 import { Observable, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { createHash } from 'node:crypto';
 
 type BookEventPayload = {
   action: 'created' | 'updated' | 'deleted';
@@ -200,6 +207,71 @@ export class BooksService {
     return created;
   }
 
+  async createIdempotent(createBookDto: CreateBookDto, idempotencyKey: string) {
+    const keyHash = this.hashValue(idempotencyKey);
+    const requestHash = this.hashValue(this.toStableJson(createBookDto));
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.idempotencyKey.findUnique({
+        where: { keyHash },
+      });
+
+      if (existing) {
+        if (existing.requestHash !== requestHash) {
+          throw new ConflictException(
+            'Idempotency-Key was already used with a different request body',
+          );
+        }
+
+        const existingBook = await tx.book.findUnique({
+          where: { id: existing.resourceId },
+        });
+        if (!existingBook) {
+          throw new NotFoundException('Book for Idempotency-Key not found');
+        }
+
+        return { book: existingBook, isReplay: true as const };
+      }
+
+      const createdBook = await tx.book
+        .create({
+          data: {
+            title: createBookDto.title,
+            description: createBookDto.description?.trim() || null,
+            publishYear: createBookDto.publishYear ?? null,
+            authorId: createBookDto.authorId,
+            genreId: createBookDto.genreId,
+          },
+        })
+        .catch((error: unknown) => throwPrismaHttpException(error, 'Book'));
+
+      await tx.idempotencyKey
+        .create({
+          data: {
+            keyHash,
+            requestHash,
+            resourceId: createdBook.id,
+          },
+        })
+        .catch((error: unknown) =>
+          throwPrismaHttpException(error, 'Idempotency key'),
+        );
+
+      return { book: createdBook, isReplay: false as const };
+    });
+
+    if (!result.isReplay) {
+      this.updates$.next({
+        action: 'created',
+        id: result.book.id,
+        title: result.book.title,
+        at: new Date().toISOString(),
+      });
+    }
+
+    return result.book;
+  }
+
   async update(id: number, updateBookDto: UpdateBookDto) {
     const data = {
       title: updateBookDto.title,
@@ -320,5 +392,27 @@ export class BooksService {
     };
 
     return mimeExtensionMap[file.mimetype] ?? 'bin';
+  }
+
+  private hashValue(value: string): string {
+    return createHash('sha256').update(value).digest('hex');
+  }
+
+  private toStableJson(payload: unknown): string {
+    if (Array.isArray(payload)) {
+      return `[${payload.map((item) => this.toStableJson(item)).join(',')}]`;
+    }
+
+    if (payload !== null && typeof payload === 'object') {
+      const entries = Object.entries(payload as Record<string, unknown>).sort(
+        ([a], [b]) => a.localeCompare(b),
+      );
+      const normalized = entries.map(
+        ([key, value]) => `"${key}":${this.toStableJson(value)}`,
+      );
+      return `{${normalized.join(',')}}`;
+    }
+
+    return JSON.stringify(payload);
   }
 }

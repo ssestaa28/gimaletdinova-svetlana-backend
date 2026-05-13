@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   Header,
+  Headers,
   ParseFilePipeBuilder,
   Param,
   Patch,
@@ -173,12 +174,29 @@ export class BooksApiController {
   @ApiUnauthorizedResponse({ description: 'Authentication required' })
   @Post()
   @ApiOperation({ summary: 'Create book' })
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: true,
+    description: 'Unique key for safely retrying the same create operation',
+  })
   @ApiBody({ type: CreateBookDto })
   @ApiCreatedResponse({ type: BookSummaryDto })
   @ApiBadRequestResponse({ description: 'Validation failed or invalid relation ids' })
-  @ApiConflictResponse({ description: 'Conflict while creating book' })
-  create(@Body() createBookDto: CreateBookDto) {
-    return this.booksService.create(createBookDto);
+  @ApiConflictResponse({
+    description: 'Idempotency-Key is reused with a different request body',
+  })
+  create(
+    @Body() createBookDto: CreateBookDto,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    if (!idempotencyKey || !idempotencyKey.trim()) {
+      throw new BadRequestException('Idempotency-Key header is required');
+    }
+
+    return this.booksService.createIdempotent(
+      createBookDto,
+      idempotencyKey.trim(),
+    );
   }
 
   @ApiCookieAuth('sAccessToken')
@@ -247,6 +265,3 @@ export class BooksApiController {
     return this.booksService.uploadCover(params.id, file);
   }
 }
-
-
-

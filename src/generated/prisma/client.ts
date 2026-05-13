@@ -64,3 +64,4 @@ export type Book = Prisma.BookModel
  * 
  */
 export type Review = Prisma.ReviewModel
+export type IdempotencyKey = Prisma.IdempotencyKeyModel

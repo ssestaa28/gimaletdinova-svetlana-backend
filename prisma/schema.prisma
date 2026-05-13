@@ -57,3 +57,11 @@ model Review {
   user User @relation(fields: [userId], references: [id])
   book Book @relation(fields: [bookId], references: [id])
 }
+
+model IdempotencyKey {
+  id          Int      @id @default(autoincrement())
+  keyHash     String   @unique
+  requestHash String
+  resourceId  Int
+  createdAt   DateTime @default(now())
+}
